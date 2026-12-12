@@ -106,11 +106,56 @@ Nguồn yêu cầu: `UML_QuanLyPhongKhamNhaKhoa_ĐHKH.docx` (37 use case, 16 b�
 - [x] Unit test: cập nhật tồn khi nhập/xuất, chặn xuất vượt
 
 ## Giai đoạn 10 — Hoàn thiện
-- [ ] Dashboard theo vai trò (lịch hôm nay, yêu cầu chờ xác nhận, hóa đơn còn nợ, cảnh báo kho)
-- [ ] Rà validation cho mọi form
-- [ ] Kiểm tra responsive, nhất là `/dat-lich` trên điện thoại
-- [ ] Chụp màn hình các trang để đưa vào mục **3.6 Thiết kế giao diện**
-- [ ] Đối chiếu lại 37 use case, đánh dấu cái nào đã làm
+- [x] Dashboard theo vai trò (lịch hôm nay, yêu cầu chờ xác nhận, hóa đơn còn nợ, cảnh báo kho)
+- [x] Rà validation cho mọi form (thêm thông báo tiếng Việt khi nhập sai kiểu dữ liệu, siết quy tắc lập kế hoạch)
+- [ ] Kiểm tra responsive, nhất là `/dat-lich` trên điện thoại — đã rà markup/CSS và chỉnh cho màn hình < 576px, **cần xem lại trên trình duyệt/điện thoại thật**
+- [ ] Chụp màn hình các trang để đưa vào mục **3.6 Thiết kế giao diện** — danh sách 44 màn hình kèm URL, tài khoản và trạng thái cần dựng: [`docs/CHUP_MAN_HINH.md`](docs/CHUP_MAN_HINH.md)
+- [x] Đối chiếu lại 37 use case, đánh dấu cái nào đã làm (bảng bên dưới)
+
+## Đối chiếu 37 use case
+Tất cả 37 use case đã có giao diện và được kiểm thử tự động (`./mvnw test`).
+
+| UC | Tên | Màn hình | Kiểm thử |
+|---|---|---|---|
+| UC01 | Đăng nhập | `/login` | `BaoMatTest` |
+| UC02 | Thêm bệnh nhân | `/benh-nhan/them` | `BenhNhanServiceTest`, `BenhNhanControllerTest` |
+| UC03 | Cập nhật bệnh nhân | `/benh-nhan/{ma}/sua` | `BenhNhanServiceTest`, `BenhNhanControllerTest` |
+| UC04 | Tra cứu bệnh nhân | `/benh-nhan` | `BenhNhanServiceTest`, `BenhNhanControllerTest` |
+| UC05 | Xem lịch sử khám và điều trị | `/benh-nhan/{ma}` tab Lịch sử khám, Kế hoạch | `KeHoachControllerTest` |
+| UC06 | Tra cứu dịch vụ chẩn đoán đã thực hiện | `/benh-nhan/{ma}` tab Dịch vụ chẩn đoán | `KeHoachControllerTest` |
+| UC07 | Xem tiến trình điều trị theo thời gian | `/benh-nhan/{ma}` tab Tiến trình (lọc theo ngày) | `KeHoachControllerTest` |
+| UC08 | Tạo lịch hẹn | `/lich-hen/tao` | `LichHenServiceTest`, `LichHenControllerTest` |
+| UC09 | Gửi yêu cầu đặt lịch trực tuyến | `/dat-lich` (công khai) | `LichHenServiceTest`, `LichHenControllerTest` |
+| UC10 | Xác nhận hoặc hủy lịch hẹn | `/lich-hen/{ma}` | `LichHenServiceTest`, `LichHenControllerTest` |
+| UC11 | Cập nhật lịch hẹn | `/lich-hen/{ma}/sua` | `LichHenServiceTest`, `LichHenControllerTest` |
+| UC12 | Kiểm tra lịch làm việc của bác sĩ | `/lich-lam-viec`, khung giờ ở `/lich-hen/tao` | `LichLamViecServiceTest`, `LichHenServiceTest` |
+| UC13 | Tra cứu lịch hẹn | `/lich-hen` | `LichHenServiceTest`, `LichHenControllerTest` |
+| UC14 | Ghi nhận thông tin khám bệnh | `/kham`, `/kham/moi` | `KhamServiceTest`, `KhamControllerTest` |
+| UC15 | Ghi nhận kết quả khám và chẩn đoán | `/kham/{ma}` (sơ đồ răng FDI) | `KhamServiceTest`, `KhamControllerTest` |
+| UC16 | Lập kế hoạch điều trị | `/ke-hoach/moi` | `KeHoachServiceTest`, `KeHoachControllerTest`, `DieuTriTest` |
+| UC17 | Ghi nhận dịch vụ đã thực hiện | `/kham/{ma}` (chẩn đoán), `/ke-hoach/{ma}` (theo giai đoạn) | `KhamServiceTest`, `KeHoachServiceTest` |
+| UC18 | Cập nhật trạng thái giai đoạn | `/ke-hoach/{ma}` | `KeHoachServiceTest`, `KeHoachControllerTest`, `DieuTriTest` |
+| UC19 | Tra cứu hồ sơ điều trị | `/ke-hoach` | `KeHoachServiceTest`, `KeHoachControllerTest` |
+| UC20 | Thêm dịch vụ | `/dich-vu/them` | `DichVuServiceTest`, `DichVuControllerTest` |
+| UC21 | Cập nhật dịch vụ | `/dich-vu/{ma}/sua` | `DichVuServiceTest`, `DichVuControllerTest` |
+| UC22 | Ngưng hoặc kích hoạt dịch vụ | `/dich-vu`, `/dich-vu/{ma}/sua` | `DichVuServiceTest`, `DichVuControllerTest` |
+| UC23 | Lập hóa đơn | `/hoa-don/lap` | `HoaDonServiceTest`, `HoaDonControllerTest` |
+| UC24 | Hủy hóa đơn | `/hoa-don/{ma}` | `HoaDonTest`, `HoaDonServiceTest`, `HoaDonControllerTest` |
+| UC25 | Tra cứu và đối chiếu hóa đơn | `/hoa-don` | `HoaDonServiceTest`, `HoaDonControllerTest` |
+| UC26 | Theo dõi số tiền còn phải thanh toán | `/hoa-don`, `/hoa-don/{ma}` | `HoaDonTest`, `HoaDonServiceTest` |
+| UC27 | Ghi nhận thanh toán | `/hoa-don/{ma}` | `HoaDonTest`, `HoaDonServiceTest`, `HoaDonControllerTest` |
+| UC28 | Theo dõi số tiền đã thanh toán | `/hoa-don/{ma}` (lịch sử thanh toán) | `HoaDonServiceTest`, `HoaDonControllerTest` |
+| UC29 | Thêm vật tư y tế | `/kho/vat-tu/them` | `KhoServiceTest`, `KhoControllerTest` |
+| UC30 | Cập nhật vật tư y tế | `/kho/vat-tu/{ma}/sua` | `KhoServiceTest`, `KhoControllerTest` |
+| UC31 | Ghi nhận nhập kho | `/kho/nhap` | `KhoVatTuTest`, `KhoServiceTest`, `KhoControllerTest` |
+| UC32 | Ghi nhận xuất kho | `/kho/xuat` | `KhoVatTuTest`, `KhoServiceTest`, `KhoPhanBoLoTest`, `KhoControllerTest` |
+| UC33 | Theo dõi tồn kho | `/kho` | `KhoServiceTest`, `KhoControllerTest` |
+| UC34 | Theo dõi hạn sử dụng vật tư | `/kho/han-su-dung` | `KhoPhanBoLoTest`, `KhoServiceTest`, `KhoControllerTest` |
+| UC35 | Quản lý tài khoản người dùng | `/tai-khoan` | `TaiKhoanServiceTest`, `QuanTriControllerTest` |
+| UC36 | Gán vai trò cho người dùng | `/tai-khoan/them`, `/tai-khoan/{ma}/sua` | `TaiKhoanServiceTest`, `QuanTriControllerTest` |
+| UC37 | Khóa hoặc kích hoạt tài khoản | `/tai-khoan` | `TaiKhoanServiceTest`, `QuanTriControllerTest`, `BaoMatTest` |
+
+Ngoài use case: trang chủ theo vai trò (`TongQuanServiceTest`, `TrangChuControllerTest`), phân quyền theo URL (`BaoMatTest` và các test controller).
 
 ---
 

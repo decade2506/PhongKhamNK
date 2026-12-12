@@ -3,7 +3,8 @@
 Phần mềm **Quản lý Phòng khám Nha khoa** – đồ án môn Phân tích thiết kế hướng đối tượng, Nhóm 8, CNTT K48, Trường ĐH Khoa học Huế.
 
 - Báo cáo (yêu cầu, use case, sơ đồ, thiết kế CSDL): [`docs/UML_QuanLyPhongKhamNhaKhoa_ĐHKH.docx`](docs/)
-- Kế hoạch thực hiện: [`PLAN.md`](PLAN.md)
+- Kế hoạch thực hiện: [`PLAN.md`](PLAN.md) (kèm bảng đối chiếu 37 use case)
+- Danh sách màn hình cần chụp cho mục 3.6: [`docs/CHUP_MAN_HINH.md`](docs/CHUP_MAN_HINH.md)
 
 ## Công nghệ
 Java 25 · Spring Boot 4.2 (Web MVC, Thymeleaf, Data JPA, Security, Validation) · Flyway · MySQL 8.4 (Docker) · Bootstrap 5

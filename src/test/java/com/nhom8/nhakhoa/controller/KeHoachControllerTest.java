@@ -131,6 +131,18 @@ class KeHoachControllerTest {
 
     @Test
     @WithUserDetails("nhanvien1")
+    void chiTietHoSoDieuTriCoKetQuaKhamVaChanDoan() throws Exception {
+        // UC19 bước 4: kết quả khám, chẩn đoán cùng kế hoạch và giai đoạn
+        mvc.perform(get("/ke-hoach/KH0001"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Kết quả khám và chẩn đoán")))
+                .andExpect(content().string(containsString("LK0001")))
+                .andExpect(content().string(containsString("Răng 36 sâu lớn mặt nhai")))
+                .andExpect(content().string(containsString("Viêm tủy không hồi phục răng 36")));
+    }
+
+    @Test
+    @WithUserDetails("nhanvien1")
     void hoSoBenhNhanCoTabChanDoanVaTienTrinh() throws Exception {
         mvc.perform(get("/benh-nhan/BN0002"))
                 .andExpect(status().isOk())

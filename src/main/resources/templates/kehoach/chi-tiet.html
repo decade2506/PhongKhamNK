@@ -40,6 +40,33 @@
         </div>
     </div>
 
+    <!-- UC19: kết quả khám và chẩn đoán của bệnh nhân -->
+    <div class="card mb-3">
+        <div class="card-header">Kết quả khám và chẩn đoán</div>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(ct.lanKhams)}">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                <tr><th>Lần khám</th><th>Bác sĩ khám</th><th>Kết quả khám</th><th>Chẩn đoán</th><th></th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="lk : ${ct.lanKhams}">
+                    <td class="text-nowrap">
+                        <div class="fw-medium" th:text="${lk.maLanKham}">LK0001</div>
+                        <div class="small text-secondary" th:text="${#temporals.format(lk.thoiGianKham, 'dd/MM/yyyy HH:mm')}">12/12/2026 09:00</div>
+                    </td>
+                    <td th:text="${lk.bacSi.hoTen}">Bác sĩ</td>
+                    <td class="nk-xuong-dong" th:text="${lk.ketQuaKham} ?: '—'" th:classappend="${lk.ketQuaKham == null} ? 'text-secondary'">Kết quả</td>
+                    <td class="nk-xuong-dong" th:text="${lk.chanDoan} ?: 'Chưa có chẩn đoán'" th:classappend="${lk.chanDoan == null} ? 'text-secondary'">Chẩn đoán</td>
+                    <td class="text-end"><a class="btn btn-sm btn-light" th:href="@{/kham/{ma}(ma=${lk.maLanKham})}">Chi tiết</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <th:block th:if="${#lists.isEmpty(ct.lanKhams)}">
+            <div th:replace="~{fragments/ui :: trong('bi-clipboard2', 'Bệnh nhân chưa có lần khám nào')}"></div>
+        </th:block>
+    </div>
+
     <!-- Các giai đoạn -->
     <div class="nk-lo-trinh">
         <div class="card mb-3 nk-buoc" th:each="gd : ${kh.giaiDoans}" th:id="${gd.maGiaiDoan}"

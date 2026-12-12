@@ -40,8 +40,11 @@ public class KeHoachService {
     private final DichVuThucHienService dichVuThucHienService;
     private final MaSinhService maSinh;
 
-    /** Kế hoạch kèm các dịch vụ đã thực hiện theo giai đoạn. */
-    public record ChiTietKeHoach(KeHoachDieuTri keHoach, List<DichVuThucHien> daThucHien) {
+    /**
+     * Hồ sơ điều trị (UC19): kế hoạch, các dịch vụ đã thực hiện theo giai đoạn, và các lần khám của bệnh nhân
+     * (kết quả khám, chẩn đoán), mới nhất trước.
+     */
+    public record ChiTietKeHoach(KeHoachDieuTri keHoach, List<DichVuThucHien> daThucHien, List<LanKham> lanKhams) {
         /** Số lần một dịch vụ đã làm trong một giai đoạn (để hiện "đã làm 2 lần"). */
         public long soLan(String maGiaiDoan, String maDichVu) {
             return daThucHien.stream()
@@ -69,7 +72,8 @@ public class KeHoachService {
     public ChiTietKeHoach chiTiet(String ma) {
         KeHoachDieuTri kh = keHoachRepo.chiTiet(ma).orElseThrow(() -> new KhongTimThayException("Không tìm thấy kế hoạch điều trị " + ma));
         kh.getGiaiDoans().forEach(gd -> gd.getDichVus().size());
-        return new ChiTietKeHoach(kh, dichVuThucHienRepo.cuaKeHoach(ma));
+        return new ChiTietKeHoach(kh, dichVuThucHienRepo.cuaKeHoach(ma),
+                lanKhamRepo.cuaBenhNhan(kh.getBenhNhan().getMaBenhNhan()));
     }
 
     /** Lần khám gần nhất đã có chẩn đoán của bệnh nhân (tiền điều kiện của UC16), kèm tình trạng răng. */

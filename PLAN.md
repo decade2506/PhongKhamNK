@@ -73,8 +73,10 @@ Nguồn yêu cầu: `UML_QuanLyPhongKhamNhaKhoa_ĐHKH.docx` (37 use case, 16 b�
 - [x] Test: trùng khung giờ, lịch hủy không tính là trùng, ngoài ca / đã qua bị từ chối, xác nhận yêu cầu trực tuyến, phân quyền
 
 ## Giai đoạn 6 — Dịch vụ (UC20–22)
-- [ ] Danh sách, thêm (kiểm tra trùng tên), cập nhật thông tin và giá
-- [ ] Ngưng / kích hoạt; dịch vụ ngưng không được chọn trong kế hoạch điều trị mới
+- [x] Danh sách (tìm theo tên/mã/mô tả, lọc trạng thái kèm số đếm), thêm, cập nhật thông tin và giá. Trùng tên kiểm tra không phân biệt hoa thường và dấu (giống ràng buộc UNIQUE của cột)
+- [x] Giá là số nguyên đồng; khi đổi giá có thông báo "giá mới chỉ áp dụng cho hóa đơn lập sau" (chi tiết hóa đơn lưu đơn giá lúc lập)
+- [x] Ngưng / kích hoạt có hộp thoại xác nhận; `DichVuService.dangHoatDong()` chỉ trả dịch vụ đang hoạt động để giai đoạn 7 dùng khi lập kế hoạch điều trị
+- [x] Trang cập nhật hiển thị trạng thái và số lần dịch vụ đã được thực hiện
 
 ## Giai đoạn 7 — Khám & điều trị (UC14–19, rồi hoàn thiện UC05–07)
 - [ ] Danh sách "bệnh nhân hôm nay" của bác sĩ (lịch đã xác nhận trong ngày) + tìm bệnh nhân đến trực tiếp

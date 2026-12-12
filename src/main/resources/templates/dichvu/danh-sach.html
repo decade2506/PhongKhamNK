@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout('Dịch vụ', ~{::main})}" lang="vi">
+<body>
+<main>
+    <!-- Thống kê nhanh -->
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <a class="nk-chip" th:href="@{/dich-vu}" th:classappend="${trangThai == null} ? 'active'">
+            Tất cả <strong th:text="${soDangHoatDong + soNgung}">13</strong>
+        </a>
+        <a class="nk-chip" th:href="@{/dich-vu(trangThai='DANG_HOAT_DONG')}"
+           th:classappend="${trangThai != null and trangThai.name() == 'DANG_HOAT_DONG'} ? 'active'">
+            <i class="bi bi-circle-fill text-success"></i> Đang hoạt động <strong th:text="${soDangHoatDong}">12</strong>
+        </a>
+        <a class="nk-chip" th:href="@{/dich-vu(trangThai='NGUNG')}"
+           th:classappend="${trangThai != null and trangThai.name() == 'NGUNG'} ? 'active'">
+            <i class="bi bi-circle-fill text-secondary"></i> Ngưng <strong th:text="${soNgung}">1</strong>
+        </a>
+    </div>
+
+    <form class="nk-toolbar" method="get" th:action="@{/dich-vu}">
+        <div class="d-flex flex-wrap gap-2 flex-grow-1">
+            <input type="hidden" name="trangThai" th:value="${trangThai}" th:if="${trangThai}">
+            <div class="nk-search">
+                <i class="bi bi-search"></i>
+                <input type="search" class="form-control" name="tuKhoa" th:value="${tuKhoa}"
+                       placeholder="Tìm theo tên, mã hoặc mô tả" aria-label="Từ khóa">
+            </div>
+            <button class="btn btn-outline-secondary" type="submit">Tìm kiếm</button>
+            <a th:if="${tuKhoa}" class="btn btn-link text-secondary" th:href="@{/dich-vu}">Xóa lọc</a>
+        </div>
+        <a class="btn btn-primary" th:href="@{/dich-vu/them}"><i class="bi bi-plus-lg me-1"></i>Thêm dịch vụ</a>
+    </form>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                <tr>
+                    <th>Mã</th>
+                    <th>Dịch vụ</th>
+                    <th class="text-end">Giá</th>
+                    <th>Trạng thái</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="dv : ${trang.content}" th:classappend="${!dv.dangHoatDong()} ? 'nk-mo'">
+                    <td class="text-secondary fw-medium" th:text="${dv.maDichVu}">DV0001</td>
+                    <td>
+                        <div class="fw-semibold" th:text="${dv.tenDichVu}">Khám và tư vấn</div>
+                        <div class="small text-secondary nk-cat-dai" th:if="${dv.moTa}" th:text="${dv.moTa}">Mô tả</div>
+                    </td>
+                    <td class="text-end fw-semibold text-nowrap" th:text="${@ui.tien(dv.gia)}">100.000 ₫</td>
+                    <td><span th:replace="~{fragments/ui :: badge(${dv.trangThai})}"></span></td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-light" th:href="@{/dich-vu/{ma}/sua(ma=${dv.maDichVu})}" title="Cập nhật">
+                            <i class="bi bi-pencil"></i><span class="d-none d-xl-inline ms-1">Sửa</span>
+                        </a>
+                        <form th:if="${dv.dangHoatDong()}" class="d-inline" method="post"
+                              th:action="@{/dich-vu/{ma}/ngung(ma=${dv.maDichVu})}"
+                              th:attr="data-confirm=|Ngưng dịch vụ ${dv.tenDichVu}? Dịch vụ sẽ không được chọn khi lập kế hoạch điều trị mới; các dịch vụ đã thực hiện vẫn lập hóa đơn bình thường.|"
+                              data-confirm-title="Ngưng dịch vụ" data-confirm-button="Ngưng dịch vụ" data-confirm-variant="danger">
+                            <button class="btn btn-sm btn-light text-danger" type="submit" title="Ngưng">
+                                <i class="bi bi-pause-circle"></i><span class="d-none d-xl-inline ms-1">Ngưng</span>
+                            </button>
+                        </form>
+                        <form th:unless="${dv.dangHoatDong()}" class="d-inline" method="post"
+                              th:action="@{/dich-vu/{ma}/kich-hoat(ma=${dv.maDichVu})}"
+                              th:attr="data-confirm=|Kích hoạt lại dịch vụ ${dv.tenDichVu}?|"
+                              data-confirm-title="Kích hoạt dịch vụ" data-confirm-button="Kích hoạt">
+                            <button class="btn btn-sm btn-light text-success" type="submit" title="Kích hoạt">
+                                <i class="bi bi-play-circle"></i><span class="d-none d-xl-inline ms-1">Kích hoạt</span>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <th:block th:if="${trang.empty}">
+            <div th:replace="~{fragments/ui :: trong('bi-clipboard-x', 'Không tìm thấy dịch vụ phù hợp')}"></div>
+        </th:block>
+        <div th:replace="~{fragments/ui :: phanTrang(${trang})}"></div>
+    </div>
+</main>
+</body>
+</html>

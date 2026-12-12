@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(${dichVu == null} ? 'Thêm dịch vụ' : 'Cập nhật dịch vụ', ~{::main})}" lang="vi">
+<body>
+<main th:with="laSua=${dichVu != null}">
+    <a th:href="@{/dich-vu}" class="text-decoration-none small d-inline-flex align-items-center gap-1 mb-3">
+        <i class="bi bi-arrow-left"></i> Danh sách dịch vụ
+    </a>
+
+    <div class="row g-3">
+        <div th:class="${laSua} ? 'col-xl-8' : 'col-xl-8 col-xxl-7'">
+            <form class="card" method="post" th:object="${form}" novalidate
+                  th:action="${laSua} ? @{/dich-vu/{ma}/sua(ma=${dichVu.maDichVu})} : @{/dich-vu/them}">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span th:text="${laSua} ? |Dịch vụ ${dichVu.maDichVu}| : 'Dịch vụ mới'">Dịch vụ mới</span>
+                    <span class="small text-secondary fw-normal" th:unless="${laSua}">Mã dịch vụ được tạo tự động khi lưu</span>
+                </div>
+                <div class="card-body">
+                    <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger py-2">
+                        <div th:each="e : ${#fields.globalErrors()}" th:text="${e}">Lỗi</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="tenDichVu" class="form-label"><span class="bat-buoc">Tên dịch vụ</span></label>
+                        <input type="text" class="form-control" th:field="*{tenDichVu}" th:errorclass="is-invalid" autofocus
+                               placeholder="Ví dụ: Trám răng Composite">
+                        <div class="invalid-feedback" th:errors="*{tenDichVu}">Lỗi</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="gia" class="form-label"><span class="bat-buoc">Giá dịch vụ</span></label>
+                        <div class="input-group has-validation">
+                            <input type="number" class="form-control" th:field="*{gia}" th:errorclass="is-invalid"
+                                   min="0" step="1" inputmode="numeric" placeholder="0">
+                            <span class="input-group-text">₫</span>
+                            <div class="invalid-feedback" th:errors="*{gia}">Lỗi</div>
+                        </div>
+                        <div class="form-text" id="giaHienThi" data-role="gia-chu">&nbsp;</div>
+                        <div th:if="${laSua}" class="form-text">
+                            <i class="bi bi-info-circle me-1"></i>Giá mới chỉ áp dụng cho các hóa đơn lập sau khi lưu;
+                            hóa đơn đã lập giữ nguyên đơn giá cũ.
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="moTa" class="form-label">Mô tả</label>
+                        <textarea class="form-control" th:field="*{moTa}" th:errorclass="is-invalid" rows="4"
+                                  placeholder="Nội dung dịch vụ, đơn vị tính (theo răng, theo hàm, trọn gói)..."></textarea>
+                        <div class="invalid-feedback" th:errors="*{moTa}">Lỗi</div>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent d-flex justify-content-end gap-2 py-3">
+                    <a th:href="@{/dich-vu}" class="btn btn-light">Hủy</a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg me-1"></i><span th:text="${laSua} ? 'Lưu thay đổi' : 'Thêm dịch vụ'">Lưu</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Trạng thái hiện tại (UC22) -->
+        <div class="col-xl-4" th:if="${laSua}">
+            <div class="card">
+                <div class="card-header">Trạng thái</div>
+                <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <span th:replace="~{fragments/ui :: badge(${dichVu.trangThai})}"></span>
+                        <span class="small text-secondary">Giá hiện tại: <strong th:text="${@ui.tien(dichVu.gia)}">100.000 ₫</strong></span>
+                    </div>
+                    <p class="small text-secondary mb-3">
+                        Đã thực hiện <strong th:text="${soLanThucHien}">0</strong> lần.
+                        <th:block th:if="${dichVu.dangHoatDong()}">Ngưng dịch vụ thì không chọn được khi lập kế hoạch điều trị mới, nhưng vẫn lưu lại để tra cứu và lập hóa đơn cho dịch vụ đã làm.</th:block>
+                        <th:block th:unless="${dichVu.dangHoatDong()}">Dịch vụ đang ngưng, không xuất hiện khi lập kế hoạch điều trị mới.</th:block>
+                    </p>
+                    <form th:if="${dichVu.dangHoatDong()}" method="post" class="d-grid"
+                          th:action="@{/dich-vu/{ma}/ngung(ma=${dichVu.maDichVu})}"
+                          th:attr="data-confirm=|Ngưng dịch vụ ${dichVu.tenDichVu}?|"
+                          data-confirm-title="Ngưng dịch vụ" data-confirm-button="Ngưng dịch vụ" data-confirm-variant="danger">
+                        <input type="hidden" name="quayLai" value="sua">
+                        <button type="submit" class="btn btn-outline-danger"><i class="bi bi-pause-circle me-1"></i>Ngưng dịch vụ</button>
+                    </form>
+                    <form th:unless="${dichVu.dangHoatDong()}" method="post" class="d-grid"
+                          th:action="@{/dich-vu/{ma}/kich-hoat(ma=${dichVu.maDichVu})}"
+                          th:attr="data-confirm=|Kích hoạt lại dịch vụ ${dichVu.tenDichVu}?|"
+                          data-confirm-title="Kích hoạt dịch vụ" data-confirm-button="Kích hoạt">
+                        <input type="hidden" name="quayLai" value="sua">
+                        <button type="submit" class="btn btn-outline-success"><i class="bi bi-play-circle me-1"></i>Kích hoạt dịch vụ</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Hiện giá đã định dạng ngay dưới ô nhập: 1500000 → "1.500.000 ₫"
+        (() => {
+            const o = document.getElementById('gia');
+            const hien = document.getElementById('giaHienThi');
+            const capNhat = () => {
+                const so = Number(o.value);
+                hien.textContent = o.value !== '' && Number.isFinite(so) && so >= 0
+                    ? so.toLocaleString('vi-VN') + ' ₫' : ' ';
+            };
+            o.addEventListener('input', capNhat);
+            capNhat();
+        })();
+    </script>
+</main>
+</body>
+</html>

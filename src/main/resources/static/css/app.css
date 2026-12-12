@@ -491,3 +491,15 @@ tr.nk-mo > td { opacity: .55; }
 .nk-tom-tat > div { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .65rem 1rem; }
 .nk-tom-tat > div + div { border-top: 1px solid var(--nk-border); }
 .nk-tom-tat span:first-child { color: var(--nk-muted); font-size: .875rem; }
+
+/* ===== Dịch vụ ===== */
+.nk-chip {
+    display: inline-flex; align-items: center; gap: .4rem;
+    padding: .35rem .85rem; border-radius: 999px; border: 1px solid var(--nk-border);
+    background: #fff; color: var(--nk-muted); font-size: .875rem; text-decoration: none;
+}
+.nk-chip i { font-size: .5rem; }
+.nk-chip strong { color: var(--bs-body-color); }
+.nk-chip:hover { border-color: var(--nk-primary); color: var(--nk-primary-dark); }
+.nk-chip.active { background: var(--nk-primary-soft); border-color: var(--nk-primary); color: var(--nk-primary-dark); }
+.nk-cat-dai { max-width: 520px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/layout :: layout('Bệnh nhân', ~{::main})}" lang="vi">
+<body>
+<main>
+    <!-- UC04: tra cứu bệnh nhân -->
+    <form class="nk-toolbar" method="get" th:action="@{/benh-nhan}">
+        <div class="d-flex flex-wrap gap-2 flex-grow-1">
+            <div class="nk-search">
+                <i class="bi bi-search"></i>
+                <input type="search" class="form-control" name="tuKhoa" th:value="${tuKhoa}" autofocus
+                       placeholder="Mã, họ tên, số điện thoại hoặc CCCD" aria-label="Từ khóa">
+            </div>
+            <button class="btn btn-outline-secondary" type="submit">Tìm kiếm</button>
+            <a th:if="${tuKhoa}" class="btn btn-link text-secondary" th:href="@{/benh-nhan}">Xóa lọc</a>
+        </div>
+        <a sec:authorize="hasRole('NHAN_VIEN')" class="btn btn-primary" th:href="@{/benh-nhan/them}">
+            <i class="bi bi-person-plus me-1"></i>Thêm bệnh nhân
+        </a>
+    </form>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                <tr>
+                    <th>Mã</th>
+                    <th>Bệnh nhân</th>
+                    <th>Số điện thoại</th>
+                    <th class="d-none d-md-table-cell">CCCD/CMND</th>
+                    <th class="d-none d-lg-table-cell">Ngày tạo hồ sơ</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="bn : ${trang.content}">
+                    <td class="text-secondary fw-medium" th:text="${bn.maBenhNhan}">BN0001</td>
+                    <td>
+                        <a class="d-flex align-items-center gap-2 text-decoration-none text-body"
+                           th:href="@{/benh-nhan/{ma}(ma=${bn.maBenhNhan})}">
+                            <span class="nk-avatar" th:text="${@ui.chuCaiDau(bn.hoTen)}">A</span>
+                            <span>
+                                <span class="fw-semibold d-block" th:text="${bn.hoTen}">Họ tên</span>
+                                <span class="small text-secondary">
+                                    <span th:text="${bn.gioiTinh} ?: 'Chưa rõ giới tính'">Nam</span>
+                                    <span th:if="${bn.ngaySinh}" th:text="| · ${@ui.tuoi(bn.ngaySinh)} tuổi|"> · 36 tuổi</span>
+                                </span>
+                            </span>
+                        </a>
+                    </td>
+                    <td th:text="${bn.soDienThoai}">0912000001</td>
+                    <td class="d-none d-md-table-cell text-secondary" th:text="${bn.cccd} ?: '—'">0460...</td>
+                    <td class="d-none d-lg-table-cell text-secondary" th:text="${#temporals.format(bn.ngayTaoHoSo, 'dd/MM/yyyy')}">12/12/2026</td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-light" th:href="@{/benh-nhan/{ma}(ma=${bn.maBenhNhan})}" title="Xem hồ sơ">
+                            <i class="bi bi-folder2-open"></i><span class="d-none d-xl-inline ms-1">Hồ sơ</span>
+                        </a>
+                        <a sec:authorize="hasRole('NHAN_VIEN')" class="btn btn-sm btn-light"
+                           th:href="@{/benh-nhan/{ma}/sua(ma=${bn.maBenhNhan})}" title="Cập nhật">
+                            <i class="bi bi-pencil"></i><span class="d-none d-xl-inline ms-1">Sửa</span>
+                        </a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <th:block th:if="${trang.empty}">
+            <div th:replace="~{fragments/ui :: trong('bi-person-x', ${tuKhoa} ? 'Không tìm thấy bệnh nhân phù hợp' : 'Chưa có bệnh nhân nào')}"></div>
+        </th:block>
+        <div th:replace="~{fragments/ui :: phanTrang(${trang})}"></div>
+    </div>
+</main>
+</body>
+</html>

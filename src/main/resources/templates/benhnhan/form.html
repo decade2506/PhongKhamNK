@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(${benhNhan == null} ? 'Thêm bệnh nhân' : 'Cập nhật bệnh nhân', ~{::main})}" lang="vi">
+<body>
+<main th:with="laSua=${benhNhan != null}">
+    <a th:href="${laSua} ? @{/benh-nhan/{ma}(ma=${benhNhan.maBenhNhan})} : @{/benh-nhan}"
+       class="text-decoration-none small d-inline-flex align-items-center gap-1 mb-3">
+        <i class="bi bi-arrow-left"></i>
+        <span th:text="${laSua} ? 'Hồ sơ bệnh nhân' : 'Danh sách bệnh nhân'">Danh sách bệnh nhân</span>
+    </a>
+
+    <!-- UC02: trùng số điện thoại → cho chuyển sang hồ sơ đã có (extend UC03) -->
+    <div th:if="${benhNhanTrung}" class="alert alert-warning d-flex flex-wrap align-items-center gap-3">
+        <i class="bi bi-person-exclamation fs-4"></i>
+        <div class="flex-grow-1">
+            <div class="fw-semibold">Bệnh nhân đã tồn tại</div>
+            <div class="small">
+                Số điện thoại này đã thuộc về <strong th:text="${benhNhanTrung.hoTen}">Họ tên</strong>
+                (<span th:text="${benhNhanTrung.maBenhNhan}">BN0001</span>). Có thể bạn muốn cập nhật hồ sơ đã có.
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <a class="btn btn-sm btn-light border" th:href="@{/benh-nhan/{ma}(ma=${benhNhanTrung.maBenhNhan})}">Xem hồ sơ</a>
+            <a class="btn btn-sm btn-warning" th:href="@{/benh-nhan/{ma}/sua(ma=${benhNhanTrung.maBenhNhan})}">
+                <i class="bi bi-pencil me-1"></i>Cập nhật hồ sơ này
+            </a>
+        </div>
+    </div>
+
+    <form class="card" method="post" th:object="${form}" novalidate
+          th:action="${laSua} ? @{/benh-nhan/{ma}/sua(ma=${benhNhan.maBenhNhan})} : @{/benh-nhan/them}">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span th:text="${laSua} ? 'Bệnh nhân ' + ${benhNhan.maBenhNhan} : 'Hồ sơ bệnh nhân mới'">Hồ sơ bệnh nhân mới</span>
+            <span class="small text-secondary fw-normal" th:unless="${laSua}">Mã bệnh nhân được tạo tự động khi lưu</span>
+        </div>
+        <div class="card-body">
+            <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger py-2">
+                <div th:each="e : ${#fields.globalErrors()}" th:text="${e}">Lỗi</div>
+            </div>
+
+            <div class="row g-4">
+                <!-- Cột trái -->
+                <div class="col-lg-6">
+                    <h3 class="h6 fw-bold text-secondary mb-3">Thông tin cá nhân</h3>
+                    <div class="mb-3">
+                        <label for="hoTen" class="form-label"><span class="bat-buoc">Họ tên</span></label>
+                        <input type="text" class="form-control" th:field="*{hoTen}" th:errorclass="is-invalid" autofocus>
+                        <div class="invalid-feedback" th:errors="*{hoTen}">Lỗi</div>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-6">
+                            <label class="form-label d-block">Giới tính</label>
+                            <div class="btn-group w-100" role="group" aria-label="Giới tính">
+                                <th:block th:each="g : ${cacGioiTinh}">
+                                    <input type="radio" class="btn-check" th:field="*{gioiTinh}" th:value="${g}" autocomplete="off">
+                                    <label class="btn btn-outline-primary" th:for="${#ids.prev('gioiTinh')}" th:text="${g}">Nam</label>
+                                </th:block>
+                            </div>
+                            <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('gioiTinh')}" th:errors="*{gioiTinh}">Lỗi</div>
+                        </div>
+                        <div class="col-sm-6">
+                            <label for="ngaySinh" class="form-label">Ngày sinh</label>
+                            <input type="date" class="form-control" th:field="*{ngaySinh}" th:errorclass="is-invalid">
+                            <div class="invalid-feedback" th:errors="*{ngaySinh}">Lỗi</div>
+                        </div>
+                    </div>
+
+                    <h3 class="h6 fw-bold text-secondary mb-3 mt-4">Liên hệ</h3>
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-6">
+                            <label for="soDienThoai" class="form-label"><span class="bat-buoc">Số điện thoại</span></label>
+                            <input type="tel" class="form-control" th:field="*{soDienThoai}" th:errorclass="is-invalid"
+                                   inputmode="numeric" placeholder="0912345678">
+                            <div class="invalid-feedback" th:errors="*{soDienThoai}">Lỗi</div>
+                            <div class="form-text">Dùng để kiểm tra bệnh nhân đã có hồ sơ hay chưa.</div>
+                        </div>
+                        <div class="col-sm-6">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" class="form-control" th:field="*{email}" th:errorclass="is-invalid">
+                            <div class="invalid-feedback" th:errors="*{email}">Lỗi</div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="diaChi" class="form-label">Địa chỉ</label>
+                        <input type="text" class="form-control" th:field="*{diaChi}" th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:errors="*{diaChi}">Lỗi</div>
+                    </div>
+                </div>
+
+                <!-- Cột phải -->
+                <div class="col-lg-6">
+                    <h3 class="h6 fw-bold text-secondary mb-3">Giấy tờ và người giám hộ</h3>
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-6">
+                            <label for="cccd" class="form-label">Số CCCD/CMND</label>
+                            <input type="text" class="form-control" th:field="*{cccd}" th:errorclass="is-invalid" inputmode="numeric">
+                            <div class="invalid-feedback" th:errors="*{cccd}">Lỗi</div>
+                        </div>
+                        <div class="col-sm-6">
+                            <label for="nguoiGiamHo" class="form-label">Người giám hộ</label>
+                            <input type="text" class="form-control" th:field="*{nguoiGiamHo}" th:errorclass="is-invalid">
+                            <div class="invalid-feedback" th:errors="*{nguoiGiamHo}">Lỗi</div>
+                            <div class="form-text">Với bệnh nhân dưới 18 tuổi.</div>
+                        </div>
+                    </div>
+
+                    <h3 class="h6 fw-bold text-secondary mb-3 mt-4">Y tế</h3>
+                    <label for="tienSuBenh" class="form-label">Tiền sử bệnh</label>
+                    <textarea class="form-control" th:field="*{tienSuBenh}" th:errorclass="is-invalid" rows="5"
+                              placeholder="Dị ứng thuốc, bệnh tim mạch, tiểu đường, đang dùng thuốc chống đông..."></textarea>
+                    <div class="invalid-feedback" th:errors="*{tienSuBenh}">Lỗi</div>
+                    <div class="form-text">Thông tin này được hiển thị nổi bật cho bác sĩ khi khám.</div>
+                </div>
+            </div>
+        </div>
+        <div class="card-footer bg-transparent d-flex justify-content-end gap-2 py-3">
+            <a th:href="${laSua} ? @{/benh-nhan/{ma}(ma=${benhNhan.maBenhNhan})} : @{/benh-nhan}" class="btn btn-light">Hủy</a>
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-check-lg me-1"></i><span th:text="${laSua} ? 'Lưu thay đổi' : 'Thêm bệnh nhân'">Lưu</span>
+            </button>
+        </div>
+    </form>
+</main>
+</body>
+</html>

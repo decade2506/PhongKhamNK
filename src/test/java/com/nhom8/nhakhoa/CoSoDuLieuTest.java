@@ -81,7 +81,7 @@ class CoSoDuLieuTest {
         assertThat(maSinh.sinhMa(LoaiMa.TAI_KHOAN)).isEqualTo("TK0008");
         assertThat(maSinh.sinhMa(LoaiMa.PHIEU_NHAP)).isEqualTo("PN0012");
         assertThat(maSinh.sinhMa(LoaiMa.PHIEU_XUAT)).isEqualTo("PX0005");
-        assertThat(maSinh.sinhMa(LoaiMa.HOA_DON)).isEqualTo("HD0001");
+        assertThat(maSinh.sinhMa(LoaiMa.HOA_DON)).isEqualTo("HD0004");   // V5 đã có HD0001-HD0003
         assertThat(maSinh.sinhMa(LoaiMa.GIAI_DOAN, 2)).isEqualTo("GD0007");   // V4 đã có GD0001-GD0004
     }
 

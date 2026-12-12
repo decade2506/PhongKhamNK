@@ -90,11 +90,11 @@ Nguồn yêu cầu: `UML_QuanLyPhongKhamNhaKhoa_ĐHKH.docx` (37 use case, 16 b�
 - [x] Hoàn thiện các tab hồ sơ bệnh nhân: lịch sử khám (UC05), dịch vụ chẩn đoán (UC06), tiến trình dạng timeline (UC07)
 
 ## Giai đoạn 8 — Hóa đơn & thanh toán (UC23–28)
-- [ ] Lập hóa đơn (UC23): chọn các DVTH chưa lập hóa đơn của bệnh nhân, giá lấy từ bảng giá tại thời điểm lập
-- [ ] Ghi nhận thanh toán nhiều đợt (UC27): số tiền ≤ còn nợ, thời gian = giờ hệ thống, tự cập nhật trạng thái hóa đơn
-- [ ] Hủy hóa đơn (UC24): chỉ khi chưa có thanh toán
-- [ ] Tra cứu, đối chiếu (UC25); xem đã trả / còn nợ (UC26, UC28) trên chi tiết hóa đơn và danh sách
-- [ ] Unit test: tính còn nợ, chặn trả vượt, chặn hủy khi đã có thanh toán, chuyển trạng thái hóa đơn
+- [x] Lập hóa đơn (UC23): chọn các DVTH chưa lập hóa đơn của bệnh nhân, giá lấy từ bảng giá tại thời điểm lập
+- [x] Ghi nhận thanh toán nhiều đợt (UC27): số tiền ≤ còn nợ, thời gian = giờ hệ thống, tự cập nhật trạng thái hóa đơn
+- [x] Hủy hóa đơn (UC24): chỉ khi chưa có thanh toán
+- [x] Tra cứu, đối chiếu (UC25); xem đã trả / còn nợ (UC26, UC28) trên chi tiết hóa đơn và danh sách
+- [x] Unit test: tính còn nợ, chặn trả vượt, chặn hủy khi đã có thanh toán, chuyển trạng thái hóa đơn
 
 ## Giai đoạn 9 — Kho vật tư (UC29–34)
 - [ ] Thêm / cập nhật vật tư (kiểm tra trùng)

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout('Hóa đơn', ~{::main})}" lang="vi">
+<body>
+<main>
+    <!-- UC25: tra cứu theo mã hóa đơn, bệnh nhân, trạng thái, khoảng ngày lập -->
+    <form class="nk-toolbar" method="get" th:action="@{/hoa-don}">
+        <div class="d-flex flex-wrap gap-2 flex-grow-1">
+            <div class="nk-search">
+                <i class="bi bi-search"></i>
+                <input type="search" class="form-control" name="tuKhoa" th:value="${tuKhoa}"
+                       placeholder="Mã hóa đơn, tên, mã hoặc SĐT bệnh nhân" aria-label="Từ khóa">
+            </div>
+            <select class="form-select w-auto" name="trangThai" aria-label="Trạng thái" onchange="this.form.submit()">
+                <option value="">Mọi trạng thái</option>
+                <option th:each="t : ${cacTrangThai}" th:value="${t.name()}" th:text="${t.nhan}" th:selected="${t == trangThai}">Trạng thái</option>
+            </select>
+            <div class="input-group w-auto">
+                <span class="input-group-text">Từ</span>
+                <input type="date" class="form-control" name="tuNgay" th:value="${tuNgay}" aria-label="Từ ngày">
+                <span class="input-group-text">đến</span>
+                <input type="date" class="form-control" name="denNgay" th:value="${denNgay}" aria-label="Đến ngày">
+            </div>
+            <button class="btn btn-outline-secondary" type="submit"><i class="bi bi-funnel"></i> Lọc</button>
+            <a class="btn btn-link text-secondary" th:href="@{/hoa-don}"
+               th:if="${tuKhoa != null and !tuKhoa.isBlank() or trangThai != null or tuNgay != null or denNgay != null}">Bỏ lọc</a>
+        </div>
+        <a class="btn btn-primary" th:href="@{/hoa-don/lap}"><i class="bi bi-receipt me-1"></i>Lập hóa đơn</a>
+    </form>
+
+    <!-- UC25, UC26, UC28: đối chiếu tổng hóa đơn với tổng đã thanh toán của các kết quả đang lọc -->
+    <div class="row g-3 mb-3">
+        <div class="col-md-4">
+            <div class="card nk-so-lieu">
+                <div class="card-body">
+                    <div class="nk-so-lieu-nhan"><i class="bi bi-receipt"></i> Tổng tiền hóa đơn</div>
+                    <div class="nk-so-lieu-so" th:text="${@ui.tien(doiChieu.tongTien)}">0 ₫</div>
+                    <div class="small text-secondary">Không tính hóa đơn đã hủy</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card nk-so-lieu nk-so-lieu-success">
+                <div class="card-body">
+                    <div class="nk-so-lieu-nhan"><i class="bi bi-cash-coin"></i> Đã thanh toán</div>
+                    <div class="nk-so-lieu-so" th:text="${@ui.tien(doiChieu.daThanhToan)}">0 ₫</div>
+                    <div class="small text-secondary">Tổng các đợt thanh toán đã ghi nhận</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card nk-so-lieu" th:classappend="${doiChieu.conPhaiThu().signum() > 0} ? 'nk-so-lieu-danger' : 'nk-so-lieu-success'">
+                <div class="card-body">
+                    <div class="nk-so-lieu-nhan"><i class="bi bi-hourglass-split"></i> Còn phải thu</div>
+                    <div class="nk-so-lieu-so" th:text="${@ui.tien(doiChieu.conPhaiThu())}">0 ₫</div>
+                    <div class="small text-secondary">Chênh lệch giữa tổng hóa đơn và đã thanh toán</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                <tr>
+                    <th>Hóa đơn</th>
+                    <th>Bệnh nhân</th>
+                    <th class="text-end">Tổng tiền</th>
+                    <th class="text-end">Đã thanh toán</th>
+                    <th class="text-end">Còn phải trả</th>
+                    <th>Trạng thái</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="hd : ${trang.content}" th:with="daTra=${hd.tinhSoTienDaThanhToan()}" th:classappend="${hd.daHuy()} ? 'nk-dong-huy'">
+                    <td>
+                        <div class="fw-semibold" th:text="${hd.maHoaDon}">HD0001</div>
+                        <div class="small text-secondary" th:text="${#temporals.format(hd.ngayLap, 'HH:mm dd/MM/yyyy')}">09:00 12/12/2026</div>
+                    </td>
+                    <td>
+                        <a class="fw-semibold text-decoration-none text-body" th:href="@{/benh-nhan/{ma}(ma=${hd.benhNhan.maBenhNhan})}"
+                           th:text="${hd.benhNhan.hoTen}">Họ tên</a>
+                        <div class="small text-secondary" th:text="|${hd.benhNhan.maBenhNhan} · ${hd.benhNhan.soDienThoai}|">BN0001</div>
+                    </td>
+                    <td class="text-end text-nowrap nk-tien-tong" th:text="${@ui.tien(hd.tongTien)}">1.600.000 ₫</td>
+                    <td class="text-end text-nowrap text-success" th:text="${@ui.tien(daTra)}">1.000.000 ₫</td>
+                    <td class="text-end text-nowrap fw-semibold"
+                        th:classappend="${!hd.daHuy() and hd.tinhSoTienConLai().signum() > 0} ? 'text-danger'"
+                        th:text="${hd.daHuy()} ? '—' : ${@ui.tien(hd.tinhSoTienConLai())}">600.000 ₫</td>
+                    <td><span th:replace="~{fragments/ui :: badge(${hd.trangThai})}"></span></td>
+                    <td class="text-end"><a class="btn btn-sm btn-light" th:href="@{/hoa-don/{ma}(ma=${hd.maHoaDon})}">Xem</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <th:block th:if="${trang.empty}">
+            <div th:replace="~{fragments/ui :: trong('bi-receipt', 'Không tìm thấy hóa đơn phù hợp')}"></div>
+        </th:block>
+        <div th:replace="~{fragments/ui :: phanTrang(${trang})}"></div>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout('Lập hóa đơn', ~{::main})}" lang="vi">
+<body>
+<main>
+    <a th:href="@{/hoa-don}" class="text-decoration-none small d-inline-flex align-items-center gap-1 mb-3">
+        <i class="bi bi-arrow-left"></i> Hóa đơn
+    </a>
+
+    <!-- UC23 bước 1: chọn bệnh nhân có dịch vụ đã thực hiện nhưng chưa lập hóa đơn -->
+    <div class="card">
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span><i class="bi bi-person-lines-fill me-2"></i>Bệnh nhân có dịch vụ chưa lập hóa đơn</span>
+            <span class="small text-secondary fw-normal">Tạm tính theo bảng giá hiện tại</span>
+        </div>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(choLap)}">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>Bệnh nhân</th>
+                    <th>Số điện thoại</th>
+                    <th class="text-center">Dịch vụ chưa lập</th>
+                    <th class="text-end">Tạm tính</th>
+                    <th>Thực hiện gần nhất</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="c : ${choLap}">
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="nk-avatar" th:text="${@ui.chuCaiDau(c.benhNhan.hoTen)}">A</span>
+                            <div>
+                                <div class="fw-semibold" th:text="${c.benhNhan.hoTen}">Họ tên</div>
+                                <div class="small text-secondary" th:text="${c.benhNhan.maBenhNhan}">BN0001</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td th:text="${c.benhNhan.soDienThoai}">0912000001</td>
+                    <td class="text-center"><span class="badge rounded-pill text-bg-light border" th:text="${c.soDichVu}">2</span></td>
+                    <td class="text-end fw-semibold text-nowrap" th:text="${@ui.tien(c.tamTinh)}">1.600.000 ₫</td>
+                    <td th:text="${#temporals.format(c.ganNhat, 'HH:mm dd/MM/yyyy')}">10:00 12/12/2026</td>
+                    <td class="text-end">
+                        <a class="btn btn-sm btn-primary" th:href="@{/hoa-don/lap(benhNhan=${c.benhNhan.maBenhNhan})}">
+                            Lập hóa đơn <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <th:block th:if="${#lists.isEmpty(choLap)}">
+            <div th:replace="~{fragments/ui :: trong('bi-check2-all', 'Mọi dịch vụ đã thực hiện đều đã được lập hóa đơn')}"></div>
+        </th:block>
+    </div>
+</main>
+</body>
+</html>

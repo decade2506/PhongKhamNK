@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout('Lập hóa đơn', ~{::main})}" lang="vi">
+<body>
+<main>
+    <a th:href="@{/hoa-don/lap}" class="text-decoration-none small d-inline-flex align-items-center gap-1 mb-3">
+        <i class="bi bi-arrow-left"></i> Chọn bệnh nhân khác
+    </a>
+
+    <div th:replace="~{fragments/benhnhan :: tomTat(${benhNhan})}"></div>
+
+    <div class="alert alert-danger d-flex gap-2" th:if="${loiLap}">
+        <i class="bi bi-exclamation-octagon-fill mt-1"></i><span th:text="${loiLap}">Lỗi</span>
+    </div>
+
+    <!-- UC23: chọn các dịch vụ đã thực hiện chưa lập hóa đơn; đơn giá theo bảng giá tại thời điểm lập -->
+    <form method="post" th:action="@{/hoa-don/lap}" id="formLapHoaDon" th:unless="${#lists.isEmpty(cacDichVu)}">
+        <input type="hidden" name="maBenhNhan" th:value="${benhNhan.maBenhNhan}">
+        <div class="row g-3">
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header"><i class="bi bi-list-check me-2"></i>Dịch vụ đã thực hiện chưa lập hóa đơn</div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0 nk-bang-chon">
+                            <thead>
+                            <tr>
+                                <th style="width: 2.5rem">
+                                    <input class="form-check-input" type="checkbox" id="chonTatCa" aria-label="Chọn tất cả">
+                                </th>
+                                <th>Dịch vụ</th>
+                                <th>Nguồn</th>
+                                <th>Bác sĩ</th>
+                                <th>Thực hiện</th>
+                                <th class="text-end">Đơn giá</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="d : ${cacDichVu}">
+                                <td>
+                                    <input class="form-check-input nk-chon-dvth" type="checkbox" name="dichVu"
+                                           th:id="|dv-${d.maDichVuThucHien}|" th:value="${d.maDichVuThucHien}"
+                                           th:attr="data-gia=${d.dichVu.gia}"
+                                           th:checked="${loiLap == null or #lists.contains(daChon, d.maDichVuThucHien)}">
+                                </td>
+                                <td>
+                                    <label class="fw-semibold" th:for="|dv-${d.maDichVuThucHien}|" th:text="${d.dichVu.tenDichVu}">Dịch vụ</label>
+                                    <div class="small text-secondary">
+                                        <span th:text="${d.maDichVuThucHien}">DVTH0001</span>
+                                        <span th:if="${d.viTriRang}" th:text="|· Răng ${d.viTriRang}|">· Răng 36</span>
+                                    </div>
+                                </td>
+                                <td class="small">
+                                    <th:block th:if="${d.lanKham != null}">
+                                        <i class="bi bi-clipboard2-pulse text-secondary me-1"></i>Chẩn đoán
+                                        <span class="text-secondary" th:text="${d.lanKham.maLanKham}">LK0001</span>
+                                    </th:block>
+                                    <th:block th:if="${d.giaiDoan != null}">
+                                        <i class="bi bi-journal-medical text-secondary me-1"></i><span th:text="${d.giaiDoan.tenGiaiDoan}">Giai đoạn</span>
+                                        <span class="text-secondary" th:text="${d.giaiDoan.keHoach.maKeHoach}">KH0001</span>
+                                    </th:block>
+                                </td>
+                                <td class="small" th:text="${d.bacSi.hoTen}">Bác sĩ</td>
+                                <td class="small text-nowrap" th:text="${#temporals.format(d.thoiGianThucHien, 'dd/MM/yyyy')}">12/12/2026</td>
+                                <td class="text-end text-nowrap" th:text="${@ui.tien(d.dichVu.gia)}">100.000 ₫</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card nk-dinh">
+                    <div class="card-header"><i class="bi bi-calculator me-2"></i>Tổng hợp</div>
+                    <div class="card-body">
+                        <dl class="nk-dl mb-3">
+                            <dt>Số dịch vụ đã chọn</dt><dd id="soDaChon">0</dd>
+                            <dt>Trạng thái khi lập</dt><dd>Chưa thanh toán</dd>
+                        </dl>
+                        <div class="d-flex justify-content-between align-items-baseline border-top pt-3">
+                            <span class="text-secondary">Tổng tiền</span>
+                            <span class="fs-4 fw-bold" id="tongTien">0 ₫</span>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent">
+                        <button type="submit" class="btn btn-primary w-100" id="nutLap">
+                            <i class="bi bi-receipt me-1"></i>Lập hóa đơn
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <th:block th:if="${#lists.isEmpty(cacDichVu)}">
+        <div class="card">
+            <div th:replace="~{fragments/ui :: trong('bi-check2-all', 'Bệnh nhân không còn dịch vụ nào chưa lập hóa đơn')}"></div>
+        </div>
+    </th:block>
+
+    <script th:src="@{/js/hoa-don.js}" defer></script>
+</main>
+</body>
+</html>

@@ -580,3 +580,15 @@ tr.nk-mo > td { opacity: .55; }
 .nk-moc-chan-doan .nk-moc-icon { background: #e0f2fe; color: #0369a1; }
 .nk-moc-dich-vu .nk-moc-icon { background: #dcfce7; color: #15803d; }
 .nk-moc-noi-dung { padding-top: .1rem; min-width: 0; }
+
+/* ----- Hóa đơn & thanh toán (giai đoạn 8) ----- */
+.nk-so-lieu { border-left: 4px solid var(--bs-primary); }
+.nk-so-lieu-success { border-left-color: var(--bs-success); }
+.nk-so-lieu-danger { border-left-color: var(--bs-danger); }
+.nk-so-lieu-nhan { font-size: .8rem; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; color: var(--bs-secondary-color); }
+.nk-so-lieu-nhan .bi { margin-right: .25rem; }
+.nk-so-lieu-so { font-size: 1.5rem; font-weight: 700; margin: .25rem 0; }
+.nk-dong-huy td { color: var(--bs-secondary-color); }
+.nk-dong-huy .nk-tien-tong { text-decoration: line-through; }
+.nk-bang-chon tbody tr { cursor: pointer; }
+.nk-bang-chon label { cursor: pointer; }

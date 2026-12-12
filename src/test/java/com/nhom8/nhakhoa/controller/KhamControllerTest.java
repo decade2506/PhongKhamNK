@@ -62,17 +62,17 @@ class KhamControllerTest {
 
         mvc.perform(post("/kham/moi").with(csrf()).param("lichHen", "LH0901")
                         .param("lyDoKham", "Cạo vôi răng định kỳ").param("trieuChung", "Chảy máu chân răng"))
-                .andExpect(redirectedUrl("/kham/LK0001"));
+                .andExpect(redirectedUrl("/kham/LK0003"));
 
-        mvc.perform(get("/kham/LK0001")).andExpect(status().isOk())
+        mvc.perform(get("/kham/LK0003")).andExpect(status().isOk())
                 .andExpect(content().string(containsString("Lưu lần khám")))
                 .andExpect(content().string(containsString("data-so=\"48\"")));
-        mvc.perform(post("/kham/LK0001").with(csrf())
+        mvc.perform(post("/kham/LK0003").with(csrf())
                         .param("lyDoKham", "Cạo vôi răng định kỳ").param("chanDoan", "Viêm nướu do vôi răng")
                         .param("soRang", "16", "36").param("tinhTrang", "Sâu răng", "Mất răng").param("ghiChuRang", "", ""))
-                .andExpect(redirectedUrl("/kham/LK0001"))
+                .andExpect(redirectedUrl("/kham/LK0003"))
                 .andExpect(flash().attributeExists("thanhCong"));
-        mvc.perform(get("/kham/LK0001"))
+        mvc.perform(get("/kham/LK0003"))
                 .andExpect(content().string(containsString("nướu do v")))
                 .andExpect(content().string(containsString("value=\"Mất răng\"")));
 
@@ -85,7 +85,7 @@ class KhamControllerTest {
         mvc.perform(get("/kham").param("tuKhoa", "bich")).andExpect(status().isOk())
                 .andExpect(content().string(containsString("/kham/moi?benhNhan=BN0002")));
         mvc.perform(post("/kham/moi").with(csrf()).param("benhNhan", "BN0002").param("lyDoKham", "Khám tổng quát"))
-                .andExpect(redirectedUrl("/kham/LK0001"));
+                .andExpect(redirectedUrl("/kham/LK0003"));
         mvc.perform(get("/kham/moi").param("lichHen", "LH0001"))
                 .andExpect(redirectedUrl("/kham"))
                 .andExpect(flash().attribute("loi", containsString("không phải lịch hẹn hôm nay")));

@@ -5,9 +5,9 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
-/** Ghi nhận dịch vụ chẩn đoán đã thực hiện trong lần khám (UC17), ví dụ chụp X-quang. */
+/** Ghi nhận dịch vụ đã thực hiện (UC17): dịch vụ chẩn đoán trong lần khám hoặc dịch vụ theo giai đoạn điều trị. */
 @Data
-public class DichVuChanDoanForm {
+public class DichVuThucHienForm {
 
     @NotBlank(message = "Vui lòng chọn dịch vụ")
     private String maDichVu;

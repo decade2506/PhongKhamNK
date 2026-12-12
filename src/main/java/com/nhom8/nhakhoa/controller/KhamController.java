@@ -1,7 +1,7 @@
 package com.nhom8.nhakhoa.controller;
 
 import com.nhom8.nhakhoa.config.NguoiDungDangNhap;
-import com.nhom8.nhakhoa.dto.DichVuChanDoanForm;
+import com.nhom8.nhakhoa.dto.DichVuThucHienForm;
 import com.nhom8.nhakhoa.dto.LanKhamForm;
 import com.nhom8.nhakhoa.entity.DichVuThucHien;
 import com.nhom8.nhakhoa.entity.LanKham;
@@ -118,7 +118,7 @@ public class KhamController {
     public String chiTiet(@PathVariable String ma, @AuthenticationPrincipal NguoiDungDangNhap nguoiDung, Model model) {
         ChiTietKham ct = khamService.chiTiet(ma);
         model.addAttribute("form", LanKhamForm.tu(ct.lanKham()));
-        model.addAttribute("dvForm", new DichVuChanDoanForm());
+        model.addAttribute("dvForm", new DichVuThucHienForm());
         return hienChiTiet(ct, nguoiDung, model);
     }
 
@@ -134,14 +134,14 @@ public class KhamController {
                 LoiForm.gan(ketQua, ex);
             }
         }
-        model.addAttribute("dvForm", new DichVuChanDoanForm());
+        model.addAttribute("dvForm", new DichVuThucHienForm());
         return hienChiTiet(khamService.chiTiet(ma), nguoiDung, model);
     }
 
     // ----- UC17: dịch vụ chẩn đoán trong lần khám -----
 
     @PostMapping("/{ma}/dich-vu")
-    public String ghiNhanDichVu(@PathVariable String ma, @Valid @ModelAttribute("dvForm") DichVuChanDoanForm dvForm,
+    public String ghiNhanDichVu(@PathVariable String ma, @Valid @ModelAttribute("dvForm") DichVuThucHienForm dvForm,
                                 BindingResult ketQua, @AuthenticationPrincipal NguoiDungDangNhap nguoiDung,
                                 Model model, RedirectAttributes ra) {
         if (!ketQua.hasErrors()) {

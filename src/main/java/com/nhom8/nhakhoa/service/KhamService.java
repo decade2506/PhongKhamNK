@@ -1,6 +1,6 @@
 package com.nhom8.nhakhoa.service;
 
-import com.nhom8.nhakhoa.dto.DichVuChanDoanForm;
+import com.nhom8.nhakhoa.dto.DichVuThucHienForm;
 import com.nhom8.nhakhoa.dto.LanKhamForm;
 import com.nhom8.nhakhoa.entity.BenhNhan;
 import com.nhom8.nhakhoa.entity.DichVu;
@@ -21,13 +21,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -48,6 +44,7 @@ public class KhamService {
     private final LichHenService lichHenService;
     private final TaiKhoanService taiKhoanService;
     private final DichVuService dichVuService;
+    private final DichVuThucHienService dichVuThucHienService;
     private final MaSinhService maSinh;
 
     /** Một dòng của danh sách "bệnh nhân hôm nay": lịch hẹn đã xác nhận và lần khám (nếu đã khám). */
@@ -194,55 +191,13 @@ public class KhamService {
      * Ghi nhận dịch vụ chẩn đoán đã thực hiện. Nhiều răng thì mỗi răng một bản ghi.
      * Bác sĩ đang đăng nhập mặc định là người thực hiện; nhân viên phải chọn bác sĩ.
      */
-    public List<DichVuThucHien> ghiNhanDichVuChanDoan(String ma, DichVuChanDoanForm form, String maNguoiThucHien) {
+    public List<DichVuThucHien> ghiNhanDichVuChanDoan(String ma, DichVuThucHienForm form, String maNguoiThucHien) {
         LanKham lk = chiTiet(ma).lanKham();
         DichVu dv = dichVuService.lay(form.getMaDichVu());
         if (!dv.dangHoatDong()) {
             throw new NghiepVuException("maDichVu", "Dịch vụ " + dv.getTenDichVu() + " đã ngưng");
         }
-        TaiKhoan nguoiThucHien = taiKhoanService.lay(maNguoiThucHien);
-        String maBacSi = (form.getMaBacSi() == null || form.getMaBacSi().isBlank())
-                ? (nguoiThucHien.laBacSi() ? maNguoiThucHien : null)
-                : form.getMaBacSi();
-        if (maBacSi == null) {
-            throw new NghiepVuException("maBacSi", "Vui lòng chọn bác sĩ thực hiện");
-        }
-        TaiKhoan bacSi = taiKhoanService.lay(maBacSi);
-        if (!bacSi.laBacSi()) {
-            throw new NghiepVuException("maBacSi", "Người thực hiện phải là bác sĩ");
-        }
-
-        List<Integer> cacRang = docViTriRang(form.getViTriRang());
-        String ketQua = chuanHoa(form.getKetQua());
-        LocalDateTime bayGio = LocalDateTime.now();
-        List<DichVuThucHien> kq = new ArrayList<>();
-        List<Integer> lap = cacRang.isEmpty() ? Collections.singletonList(null) : cacRang;
-        for (int i = 0; i < lap.size(); i++) {
-            DichVuThucHien d = DichVuThucHien.trongLanKham(maSinh.sinhMa(LoaiMa.DICH_VU_THUC_HIEN, i), dv, bacSi, lk, lap.get(i), bayGio);
-            d.nhapKetQua(ketQua);
-            kq.add(d);
-        }
-        return dichVuThucHienRepo.saveAll(kq);
-    }
-
-    static List<Integer> docViTriRang(String chuoi) {
-        if (chuoi == null || chuoi.isBlank()) {
-            return List.of();
-        }
-        Set<Integer> kq = new LinkedHashSet<>();
-        for (String phan : chuoi.trim().split("[\\s,;]+")) {
-            int so;
-            try {
-                so = Integer.parseInt(phan);
-            } catch (NumberFormatException ex) {
-                throw new NghiepVuException("viTriRang", "Số răng không hợp lệ: " + phan);
-            }
-            if (!TinhTrangRang.laSoRangHopLe(so)) {
-                throw new NghiepVuException("viTriRang", "Số răng " + so + " không hợp lệ theo hệ FDI (11-18, 21-28, 31-38, 41-48)");
-            }
-            kq.add(so);
-        }
-        return List.copyOf(kq);
+        return dichVuThucHienService.ghiNhan(form, dv, lk, null, maNguoiThucHien);
     }
 
     private static String chuanHoa(String s) {

@@ -1,6 +1,6 @@
 package com.nhom8.nhakhoa.service;
 
-import com.nhom8.nhakhoa.dto.DichVuChanDoanForm;
+import com.nhom8.nhakhoa.dto.DichVuThucHienForm;
 import com.nhom8.nhakhoa.dto.LanKhamForm;
 import com.nhom8.nhakhoa.entity.DichVuThucHien;
 import com.nhom8.nhakhoa.entity.LanKham;
@@ -69,7 +69,7 @@ class KhamServiceTest {
         assertThat(service.homNay(BAC_SI)).anyMatch(d -> d.lichHen().getMaLichHen().equals("LH0901") && !d.daKham());
 
         LanKham lk = service.batDauKham("LH0901", null, formBanDau("Đau răng hàm trên"), BAC_SI);
-        assertThat(lk.getMaLanKham()).isEqualTo("LK0001");
+        assertThat(lk.getMaLanKham()).isEqualTo("LK0003");
         assertThat(lk.getBenhNhan().getMaBenhNhan()).isEqualTo("BN0001");
         assertThat(lk.getLichHen().getMaLichHen()).isEqualTo("LH0901");
         assertThat(lk.getThoiGianKham()).isNotNull();
@@ -131,13 +131,13 @@ class KhamServiceTest {
     @Test
     void dichVuChanDoanMoiRangMotBanGhi() {
         String ma = service.batDauKham(null, "BN0001", formBanDau("Khám"), BAC_SI).getMaLanKham();
-        DichVuChanDoanForm f = new DichVuChanDoanForm();
+        DichVuThucHienForm f = new DichVuThucHienForm();
         f.setMaDichVu("DV0002");
         f.setViTriRang("16, 26");
         f.setKetQua("Sâu ngà, chưa tổn thương tủy");
 
         List<DichVuThucHien> ds = service.ghiNhanDichVuChanDoan(ma, f, BAC_SI);
-        assertThat(ds).extracting(DichVuThucHien::getMaDichVuThucHien).containsExactly("DVTH0001", "DVTH0002");
+        assertThat(ds).extracting(DichVuThucHien::getMaDichVuThucHien).containsExactly("DVTH0005", "DVTH0006");
         assertThat(ds).extracting(DichVuThucHien::getViTriRang).containsExactly(16, 26);
         assertThat(ds).allMatch(d -> d.getBacSi().getMaTaiKhoan().equals(BAC_SI) && d.getKetQua() != null);
         assertThat(service.chiTiet(ma).dichVuChanDoans()).hasSize(2);
@@ -152,7 +152,7 @@ class KhamServiceTest {
     @Test
     void dichVuChanDoanKhongHopLe() {
         String ma = service.batDauKham(null, "BN0001", formBanDau("Khám"), BAC_SI).getMaLanKham();
-        DichVuChanDoanForm f = new DichVuChanDoanForm();
+        DichVuThucHienForm f = new DichVuThucHienForm();
         f.setMaDichVu("DV0002");
 
         // Nhân viên ghi nhận phải chọn bác sĩ thực hiện

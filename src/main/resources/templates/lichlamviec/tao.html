@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout('Thêm ca làm việc', ~{::main})}" lang="vi">
+<body>
+<main>
+    <a th:href="@{/lich-lam-viec}" class="text-decoration-none small d-inline-flex align-items-center gap-1 mb-3">
+        <i class="bi bi-arrow-left"></i> Lịch làm việc
+    </a>
+
+    <div class="row">
+        <div class="col-xl-8">
+            <form class="card" method="post" th:action="@{/lich-lam-viec/tao}" th:object="${form}" novalidate>
+                <div class="card-header">Tạo ca làm việc cho bác sĩ</div>
+                <div class="card-body">
+                    <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger py-2">
+                        <div th:each="e : ${#fields.globalErrors()}" th:text="${e}">Lỗi</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="maBacSi" class="form-label"><span class="bat-buoc">Bác sĩ</span></label>
+                        <select class="form-select" th:field="*{maBacSi}" th:errorclass="is-invalid">
+                            <option value="">— Chọn bác sĩ —</option>
+                            <option th:each="bs : ${cacBacSi}" th:value="${bs.maTaiKhoan}"
+                                    th:text="|${bs.hoTen} · ${bs.chuyenMon}|">Bác sĩ</option>
+                        </select>
+                        <div class="invalid-feedback" th:errors="*{maBacSi}">Lỗi</div>
+                    </div>
+
+                    <h3 class="h6 fw-bold text-secondary mb-3">Giờ làm việc</h3>
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        <button type="button" class="btn btn-sm btn-light border" data-gio="08:00-12:00">Ca sáng 08:00–12:00</button>
+                        <button type="button" class="btn btn-sm btn-light border" data-gio="13:30-17:30">Ca chiều 13:30–17:30</button>
+                        <button type="button" class="btn btn-sm btn-light border" data-gio="18:00-20:30">Ca tối 18:00–20:30</button>
+                    </div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-sm-6">
+                            <label for="gioBatDau" class="form-label"><span class="bat-buoc">Giờ bắt đầu</span></label>
+                            <input type="time" class="form-control" th:field="*{gioBatDau}" th:errorclass="is-invalid" step="900">
+                            <div class="invalid-feedback" th:errors="*{gioBatDau}">Lỗi</div>
+                        </div>
+                        <div class="col-sm-6">
+                            <label for="gioKetThuc" class="form-label"><span class="bat-buoc">Giờ kết thúc</span></label>
+                            <input type="time" class="form-control" th:field="*{gioKetThuc}" th:errorclass="is-invalid" step="900">
+                            <div class="invalid-feedback" th:errors="*{gioKetThuc}">Lỗi</div>
+                        </div>
+                    </div>
+
+                    <h3 class="h6 fw-bold text-secondary mb-3">Áp dụng cho</h3>
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-6">
+                            <label for="tuNgay" class="form-label"><span class="bat-buoc">Từ ngày</span></label>
+                            <input type="date" class="form-control" th:field="*{tuNgay}" th:errorclass="is-invalid">
+                            <div class="invalid-feedback" th:errors="*{tuNgay}">Lỗi</div>
+                        </div>
+                        <div class="col-sm-6">
+                            <label for="denNgay" class="form-label"><span class="bat-buoc">Đến ngày</span></label>
+                            <input type="date" class="form-control" th:field="*{denNgay}" th:errorclass="is-invalid">
+                            <div class="invalid-feedback" th:errors="*{denNgay}">Lỗi</div>
+                        </div>
+                    </div>
+                    <label class="form-label d-block"><span class="bat-buoc">Các ngày trong tuần</span></label>
+                    <div class="d-flex flex-wrap gap-2">
+                        <th:block th:each="d : ${cacThu}">
+                            <input type="checkbox" class="btn-check" th:field="*{cacThu}" th:value="${d}" autocomplete="off">
+                            <label class="btn btn-outline-primary btn-sm px-3" th:for="${#ids.prev('cacThu')}"
+                                   th:text="${@ui.thuDayDu(d)}">Thứ hai</label>
+                        </th:block>
+                    </div>
+                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('cacThu')}" th:errors="*{cacThu}">Lỗi</div>
+
+                    <div class="alert alert-light border small mt-4 mb-0">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Muốn tạo một ca lẻ, chọn "Từ ngày" và "Đến ngày" trùng nhau.
+                        Ngày nào bác sĩ đã có ca giao với khung giờ này sẽ được bỏ qua.
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent d-flex justify-content-end gap-2 py-3">
+                    <a th:href="@{/lich-lam-viec}" class="btn btn-light">Hủy</a>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Tạo ca</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Nút chọn nhanh khung giờ
+        document.querySelectorAll('[data-gio]').forEach(btn => btn.addEventListener('click', () => {
+            const [bd, kt] = btn.dataset.gio.split('-');
+            document.getElementById('gioBatDau').value = bd;
+            document.getElementById('gioKetThuc').value = kt;
+        }));
+    </script>
+</main>
+</body>
+</html>

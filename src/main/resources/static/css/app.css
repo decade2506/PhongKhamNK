@@ -301,6 +301,41 @@ body {
     color: #cbd5e1;
 }
 
+/* ---------- Lịch làm việc theo tuần ---------- */
+.nk-lich { table-layout: fixed; min-width: 860px; }
+.nk-lich th, .nk-lich td { border-right: 1px solid var(--nk-border); }
+.nk-lich th:last-child, .nk-lich td:last-child { border-right: 0; }
+.nk-lich td { vertical-align: top; }
+.nk-lich .nk-lich-bs { width: 200px; }
+.nk-lich thead th.nk-hom-nay { color: var(--nk-primary-dark); background: var(--nk-primary-soft); }
+.nk-lich td.nk-hom-nay { background: #f6fbfa; }
+.nk-ca {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .25rem;
+    background: var(--nk-primary-soft);
+    color: var(--nk-primary-dark);
+    border-radius: 6px;
+    padding: .3rem .3rem .3rem .55rem;
+    font-size: .8rem;
+    font-weight: 600;
+    margin-bottom: .35rem;
+    white-space: nowrap;
+}
+.nk-ca form { margin: 0; line-height: 1; }
+.nk-ca-xoa {
+    border: 0;
+    background: transparent;
+    color: var(--nk-primary-dark);
+    opacity: .5;
+    padding: 0 .15rem;
+    border-radius: 4px;
+    line-height: 1;
+}
+.nk-ca-xoa:hover { opacity: 1; background: rgba(220, 38, 38, .12); color: #b91c1c; }
+.nk-ca-trong { color: #cbd5e1; display: block; text-align: center; }
+
 /* ---------- Trang chủ ---------- */
 .nk-welcome {
     background: linear-gradient(120deg, var(--nk-primary-dark), var(--nk-primary) 60%, #14b8a6);

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/layout :: layout('Lịch làm việc', ~{::main})}" lang="vi">
+<body>
+<main th:with="duocSua=${#authorization.expression('hasAnyRole(''QUAN_TRI'', ''NHAN_VIEN'')')}">
+
+    <div class="nk-toolbar">
+        <!-- Chọn bác sĩ -->
+        <form method="get" th:action="@{/lich-lam-viec}" class="d-flex flex-wrap gap-2 align-items-center">
+            <input type="hidden" name="tuan" th:value="${thuHai}">
+            <select class="form-select w-auto" name="bacSi" aria-label="Bác sĩ" onchange="this.form.submit()">
+                <option value="">Tất cả bác sĩ</option>
+                <option th:each="bs : ${cacBacSi}" th:value="${bs.maTaiKhoan}" th:text="${bs.hoTen}"
+                        th:selected="${bs.maTaiKhoan == bacSi}">Bác sĩ</option>
+            </select>
+        </form>
+
+        <!-- Điều hướng tuần -->
+        <div class="d-flex align-items-center gap-2">
+            <a class="btn btn-light" th:href="@{/lich-lam-viec(bacSi=${bacSi}, tuan=${thuHai.minusWeeks(1)})}" title="Tuần trước">
+                <i class="bi bi-chevron-left"></i>
+            </a>
+            <span class="fw-semibold text-nowrap px-1"
+                  th:text="|${#temporals.format(thuHai, 'dd/MM')} – ${#temporals.format(thuHai.plusDays(6), 'dd/MM/yyyy')}|">07/12 – 13/12/2026</span>
+            <a class="btn btn-light" th:href="@{/lich-lam-viec(bacSi=${bacSi}, tuan=${thuHai.plusWeeks(1)})}" title="Tuần sau">
+                <i class="bi bi-chevron-right"></i>
+            </a>
+            <a class="btn btn-outline-secondary" th:href="@{/lich-lam-viec(bacSi=${bacSi})}">Tuần này</a>
+        </div>
+
+        <a th:if="${duocSua}" class="btn btn-primary" th:href="@{/lich-lam-viec/tao(bacSi=${bacSi}, tuan=${thuHai})}">
+            <i class="bi bi-plus-lg me-1"></i>Thêm ca làm việc
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table nk-lich mb-0">
+                <thead>
+                <tr>
+                    <th class="nk-lich-bs">Bác sĩ</th>
+                    <th th:each="ngay : ${cacNgay}" class="text-center" th:classappend="${ngay == homNay} ? 'nk-hom-nay'">
+                        <span th:text="${@ui.thu(ngay)}">T2</span>
+                        <span class="d-block fw-normal" th:text="${#temporals.format(ngay, 'dd/MM')}">07/12</span>
+                    </th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="h : ${hang}">
+                    <td class="nk-lich-bs">
+                        <div class="fw-semibold" th:text="${h.bacSi.hoTen}">Bác sĩ</div>
+                        <div class="small text-secondary" th:text="${h.bacSi.chuyenMon}">Chuyên môn</div>
+                    </td>
+                    <td th:each="cacCa, s : ${h.theoNgay}" th:classappend="${cacNgay[s.index] == homNay} ? 'nk-hom-nay'">
+                        <div th:each="ca : ${cacCa}" class="nk-ca">
+                            <span th:text="|${#temporals.format(ca.gioBatDau, 'HH:mm')}–${#temporals.format(ca.gioKetThuc, 'HH:mm')}|">08:00–12:00</span>
+                            <form th:if="${duocSua}" method="post" th:action="@{/lich-lam-viec/{id}/xoa(id=${ca.maLLV})}"
+                                  th:attr="data-confirm=|Xóa ca ${#temporals.format(ca.gioBatDau, 'HH:mm')}–${#temporals.format(ca.gioKetThuc, 'HH:mm')} ngày ${#temporals.format(ca.ngay, 'dd/MM/yyyy')} của ${h.bacSi.hoTen}?|"
+                                  data-confirm-title="Xóa ca làm việc" data-confirm-button="Xóa ca" data-confirm-variant="danger">
+                                <input type="hidden" name="bacSi" th:value="${bacSi}">
+                                <input type="hidden" name="tuan" th:value="${thuHai}">
+                                <button type="submit" class="nk-ca-xoa" title="Xóa ca" aria-label="Xóa ca"><i class="bi bi-x"></i></button>
+                            </form>
+                        </div>
+                        <span th:if="${#lists.isEmpty(cacCa)}" class="nk-ca-trong">—</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <th:block th:if="${#lists.isEmpty(hang)}"><div th:replace="~{fragments/ui :: trong('bi-calendar-x', 'Chưa có bác sĩ nào đang hoạt động')}"></div></th:block>
+    </div>
+
+    <p class="small text-secondary mt-3 mb-0">
+        <i class="bi bi-info-circle me-1"></i>
+        Lịch hẹn chỉ được xếp vào khung giờ nằm trong ca làm việc. Không thể xóa ca đã có lịch hẹn chưa hủy.
+    </p>
+</main>
+</body>
+</html>

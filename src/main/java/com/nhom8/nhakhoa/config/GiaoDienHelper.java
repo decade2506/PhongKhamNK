@@ -7,6 +7,8 @@ import org.springframework.web.util.UriComponents;
 
 import java.math.BigDecimal;
 import java.text.NumberFormat;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
 import java.util.Locale;
 import java.util.Map;
 
@@ -60,6 +62,18 @@ public class GiaoDienHelper {
         }
         NumberFormat nf = NumberFormat.getIntegerInstance(VI);
         return nf.format(soTien) + " ₫";
+    }
+
+    /** Tên thứ ngắn: thứ hai → "T2", chủ nhật → "CN". */
+    public String thu(LocalDate ngay) {
+        DayOfWeek d = ngay.getDayOfWeek();
+        return d == DayOfWeek.SUNDAY ? "CN" : "T" + (d.getValue() + 1);
+    }
+
+    /** Tên thứ đầy đủ tiếng Việt: thứ hai → "Thứ hai", chủ nhật → "Chủ nhật". */
+    public String thuDayDu(DayOfWeek d) {
+        String[] ten = {"Thứ hai", "Thứ ba", "Thứ tư", "Thứ năm", "Thứ sáu", "Thứ bảy", "Chủ nhật"};
+        return ten[d.getValue() - 1];
     }
 
     /** URL trang hiện tại với tham số page đổi thành {@code trang}, giữ nguyên các tham số khác. */

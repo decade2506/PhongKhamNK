@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<body>
+
+<!-- Thẻ tóm tắt bệnh nhân dùng ở trang khám / kế hoạch điều trị, tiền sử bệnh hiển thị nổi bật:
+     <div th:replace="~{fragments/benhnhan :: tomTat(${benhNhan})}"></div> -->
+<div th:fragment="tomTat(bn)" class="card mb-3">
+    <div class="card-body py-3">
+        <div class="d-flex flex-wrap align-items-center gap-3">
+            <span class="nk-avatar nk-avatar-lg" th:text="${@ui.chuCaiDau(bn.hoTen)}">A</span>
+            <div class="flex-grow-1">
+                <a class="h5 fw-bold mb-0 text-decoration-none text-body" th:href="@{/benh-nhan/{ma}(ma=${bn.maBenhNhan})}"
+                   th:text="${bn.hoTen}">Họ tên</a>
+                <div class="small text-secondary d-flex flex-wrap column-gap-3">
+                    <span th:text="${bn.maBenhNhan}">BN0001</span>
+                    <span th:if="${bn.gioiTinh}" th:text="${bn.gioiTinh}">Nam</span>
+                    <span th:if="${bn.ngaySinh}" th:text="|${@ui.tuoi(bn.ngaySinh)} tuổi|">36 tuổi</span>
+                    <span><i class="bi bi-telephone me-1"></i><span th:text="${bn.soDienThoai}">0912000001</span></span>
+                    <span th:if="${bn.nguoiGiamHo}" th:text="|Giám hộ: ${bn.nguoiGiamHo}|">Giám hộ</span>
+                </div>
+            </div>
+        </div>
+        <div th:if="${bn.tienSuBenh}" class="alert alert-warning d-flex gap-2 mt-3 mb-0 py-2">
+            <i class="bi bi-exclamation-triangle-fill mt-1"></i>
+            <div><span class="fw-semibold">Tiền sử bệnh:</span> <span th:text="${bn.tienSuBenh}">Dị ứng</span></div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

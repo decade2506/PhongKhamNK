@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout('Ghi nhận lần khám', ~{::main})}" lang="vi">
+<body>
+<main>
+    <a th:href="@{/kham}" class="text-decoration-none small d-inline-flex align-items-center gap-1 mb-3">
+        <i class="bi bi-arrow-left"></i> Bệnh nhân hôm nay
+    </a>
+
+    <div class="row g-3">
+        <div class="col-xl-8">
+            <div th:replace="~{fragments/benhnhan :: tomTat(${benhNhan})}"></div>
+
+            <!-- UC14: thông tin ban đầu của lần khám -->
+            <form class="card" method="post" th:action="@{/kham/moi}" th:object="${form}" novalidate>
+                <input type="hidden" name="lichHen" th:if="${lichHen}" th:value="${lichHen.maLichHen}">
+                <input type="hidden" name="benhNhan" th:unless="${lichHen}" th:value="${benhNhan.maBenhNhan}">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span>Thông tin ban đầu</span>
+                    <span class="small text-secondary fw-normal" th:if="${lichHen}"
+                          th:text="|Theo lịch hẹn ${lichHen.maLichHen} lúc ${#temporals.format(lichHen.ngayGioHen, 'HH:mm')}|">Theo lịch hẹn</span>
+                    <span class="small text-secondary fw-normal" th:unless="${lichHen}">Khám trực tiếp</span>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="lyDoKham" class="form-label">Lý do khám</label>
+                        <input type="text" class="form-control" th:field="*{lyDoKham}" th:errorclass="is-invalid" autofocus>
+                        <div class="invalid-feedback" th:errors="*{lyDoKham}">Lỗi</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="trieuChung" class="form-label">Triệu chứng</label>
+                        <textarea class="form-control" th:field="*{trieuChung}" th:errorclass="is-invalid" rows="3"
+                                  placeholder="Đau, ê buốt khi ăn lạnh, sưng nướu, chảy máu chân răng..."></textarea>
+                        <div class="invalid-feedback" th:errors="*{trieuChung}">Lỗi</div>
+                    </div>
+                    <div>
+                        <label for="tinhTrangRangMieng" class="form-label">Tình trạng răng miệng ban đầu</label>
+                        <textarea class="form-control" th:field="*{tinhTrangRangMieng}" th:errorclass="is-invalid" rows="3"
+                                  placeholder="Vệ sinh răng miệng, vôi răng, tình trạng nướu..."></textarea>
+                        <div class="invalid-feedback" th:errors="*{tinhTrangRangMieng}">Lỗi</div>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent d-flex justify-content-end gap-2 py-3">
+                    <a th:href="@{/kham}" class="btn btn-light">Hủy</a>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Lưu và tiếp tục</button>
+                </div>
+            </form>
+        </div>
+        <div class="col-xl-4">
+            <div class="card">
+                <div class="card-body small text-secondary">
+                    <div class="fw-semibold text-body mb-2"><i class="bi bi-info-circle me-1"></i>Các bước khám</div>
+                    <ol class="ps-3 mb-0">
+                        <li class="mb-1"><strong class="text-body">Thông tin ban đầu</strong>: lý do, triệu chứng (bước này)</li>
+                        <li class="mb-1">Dịch vụ chẩn đoán nếu cần, ví dụ chụp X-quang</li>
+                        <li class="mb-1">Tình trạng từng răng trên sơ đồ, kết quả khám và chẩn đoán</li>
+                        <li>Lập kế hoạch điều trị nếu cần</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

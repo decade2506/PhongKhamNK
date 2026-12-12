@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout('Lần khám', ~{::main})}" lang="vi">
+<body>
+<main th:with="lk=${kham}">
+    <a th:href="@{/kham}" class="text-decoration-none small d-inline-flex align-items-center gap-1 mb-3">
+        <i class="bi bi-arrow-left"></i> Khám bệnh
+    </a>
+
+    <div th:replace="~{fragments/benhnhan :: tomTat(${lk.benhNhan})}"></div>
+
+    <!-- Thông tin chung của lần khám -->
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3 small text-secondary">
+        <span class="badge text-bg-light border fs-6 fw-semibold text-body" th:text="${lk.maLanKham}">LK0001</span>
+        <span><i class="bi bi-clock me-1"></i><span th:text="${#temporals.format(lk.thoiGianKham, 'HH:mm, dd/MM/yyyy')}">08:30</span></span>
+        <span><i class="bi bi-person-badge me-1"></i>BS. <span th:text="${lk.bacSi.hoTen}">Bác sĩ</span></span>
+        <span th:if="${lk.lichHen != null}"><i class="bi bi-calendar-check me-1"></i>Theo lịch hẹn
+            <a th:href="@{/lich-hen/{ma}(ma=${lk.lichHen.maLichHen})}" th:text="${lk.lichHen.maLichHen}">LH0001</a></span>
+        <span th:if="${lk.lichHen == null}"><i class="bi bi-person-walking me-1"></i>Khám trực tiếp</span>
+        <span th:unless="${duocSua}" class="badge badge-soft-secondary"><i class="bi bi-eye me-1"></i>Chỉ xem</span>
+    </div>
+
+    <!-- UC14 + UC15: thông tin ban đầu, sơ đồ răng, kết quả và chẩn đoán -->
+    <form method="post" th:action="@{/kham/{ma}(ma=${lk.maLanKham})}" th:object="${form}" novalidate id="formKham">
+        <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger py-2">
+            <div th:each="e : ${#fields.globalErrors()}" th:text="${e}">Lỗi</div>
+        </div>
+        <fieldset th:disabled="${!duocSua}">
+            <div class="row g-3">
+                <div class="col-xl-5">
+                    <div class="card h-100">
+                        <div class="card-header">Thông tin ban đầu</div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label for="lyDoKham" class="form-label">Lý do khám</label>
+                                <input type="text" class="form-control" th:field="*{lyDoKham}" th:errorclass="is-invalid">
+                                <div class="invalid-feedback" th:errors="*{lyDoKham}">Lỗi</div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="trieuChung" class="form-label">Triệu chứng</label>
+                                <textarea class="form-control" th:field="*{trieuChung}" th:errorclass="is-invalid" rows="3"></textarea>
+                                <div class="invalid-feedback" th:errors="*{trieuChung}">Lỗi</div>
+                            </div>
+                            <div>
+                                <label for="tinhTrangRangMieng" class="form-label">Tình trạng răng miệng ban đầu</label>
+                                <textarea class="form-control" th:field="*{tinhTrangRangMieng}" th:errorclass="is-invalid" rows="3"></textarea>
+                                <div class="invalid-feedback" th:errors="*{tinhTrangRangMieng}">Lỗi</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sơ đồ răng FDI -->
+                <div class="col-xl-7">
+                    <div class="card h-100">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span>Sơ đồ răng</span>
+                            <span class="small text-secondary fw-normal" th:if="${duocSua}">Bấm vào răng để ghi tình trạng</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="nk-so-do" id="soDoRang" th:attr="data-tinh-trang=${#strings.listJoin(cacTinhTrang, '|')}">
+                                <div class="nk-ham-ten">Hàm trên</div>
+                                <div class="nk-ham">
+                                    <div class="nk-cung">
+                                        <button type="button" class="nk-rang" th:each="s : ${#numbers.sequence(18, 11, -1)}"
+                                                th:attr="data-so=${s}" th:text="${s}">18</button>
+                                    </div>
+                                    <div class="nk-cung">
+                                        <button type="button" class="nk-rang" th:each="s : ${#numbers.sequence(21, 28)}"
+                                                th:attr="data-so=${s}" th:text="${s}">21</button>
+                                    </div>
+                                </div>
+                                <div class="nk-ham">
+                                    <div class="nk-cung">
+                                        <button type="button" class="nk-rang" th:each="s : ${#numbers.sequence(48, 41, -1)}"
+                                                th:attr="data-so=${s}" th:text="${s}">48</button>
+                                    </div>
+                                    <div class="nk-cung">
+                                        <button type="button" class="nk-rang" th:each="s : ${#numbers.sequence(31, 38)}"
+                                                th:attr="data-so=${s}" th:text="${s}">31</button>
+                                    </div>
+                                </div>
+                                <div class="nk-ham-ten">Hàm dưới</div>
+                            </div>
+
+                            <div class="d-flex flex-wrap gap-2 small mt-3">
+                                <span th:each="t, st : ${cacTinhTrang}" class="nk-chu-giai">
+                                    <i th:class="|nk-o nk-rang-${st.index}|"></i><span th:text="${t}">Sâu răng</span>
+                                </span>
+                            </div>
+
+                            <!-- Danh sách răng đã ghi nhận (JS dựng lại từ các input ẩn) -->
+                            <div id="dsRang" class="mt-3"></div>
+                            <div id="cacRang" class="d-none">
+                                <th:block th:each="so, st : *{soRang}">
+                                    <input type="hidden" name="soRang" th:value="${so}">
+                                    <input type="hidden" name="tinhTrang" th:value="*{tinhTrang[__${st.index}__]}">
+                                    <input type="hidden" name="ghiChuRang" th:value="*{ghiChuRang.size() > __${st.index}__} ? *{ghiChuRang[__${st.index}__]} : ''">
+                                </th:block>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">Kết quả khám và chẩn đoán</div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-lg-6">
+                                    <label for="ketQuaKham" class="form-label">Kết quả khám</label>
+                                    <textarea class="form-control" th:field="*{ketQuaKham}" th:errorclass="is-invalid" rows="4"
+                                              placeholder="Tham khảo kết quả X-quang (nếu có) ở mục dịch vụ chẩn đoán bên dưới"></textarea>
+                                    <div class="invalid-feedback" th:errors="*{ketQuaKham}">Lỗi</div>
+                                </div>
+                                <div class="col-lg-6">
+                                    <label for="chanDoan" class="form-label">Chẩn đoán</label>
+                                    <textarea class="form-control" th:field="*{chanDoan}" th:errorclass="is-invalid" rows="4"></textarea>
+                                    <div class="invalid-feedback" th:errors="*{chanDoan}">Lỗi</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer bg-transparent d-flex justify-content-end py-3" th:if="${duocSua}">
+                            <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Lưu lần khám</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </fieldset>
+    </form>
+
+    <!-- UC17: dịch vụ chẩn đoán trong lần khám -->
+    <div class="card mt-3" id="dich-vu">
+        <div class="card-header">Dịch vụ chẩn đoán đã thực hiện</div>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(dichVuChanDoans)}">
+            <table class="table align-middle mb-0">
+                <thead>
+                <tr><th>Mã</th><th>Dịch vụ</th><th>Răng</th><th>Bác sĩ</th><th>Thời gian</th><th>Kết quả</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="d : ${dichVuChanDoans}">
+                    <td class="text-secondary fw-medium" th:text="${d.maDichVuThucHien}">DVTH0001</td>
+                    <td class="fw-semibold" th:text="${d.dichVu.tenDichVu}">Chụp X-quang</td>
+                    <td th:text="${d.viTriRang} ?: '—'">16</td>
+                    <td th:text="${d.bacSi.hoTen}">Bác sĩ</td>
+                    <td class="text-nowrap" th:text="${#temporals.format(d.thoiGianThucHien, 'HH:mm dd/MM')}">09:00</td>
+                    <td class="nk-xuong-dong" th:text="${d.ketQua} ?: '—'">Kết quả</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <th:block th:if="${#lists.isEmpty(dichVuChanDoans)}">
+            <div th:replace="~{fragments/ui :: trong('bi-file-medical', 'Chưa có dịch vụ chẩn đoán trong lần khám này')}"></div>
+        </th:block>
+
+        <form class="card-body border-top" method="post" th:action="@{/kham/{ma}/dich-vu(ma=${lk.maLanKham})}"
+              th:object="${dvForm}" novalidate>
+            <div class="fw-semibold mb-3">Ghi nhận dịch vụ chẩn đoán</div>
+            <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger py-2">
+                <div th:each="e : ${#fields.globalErrors()}" th:text="${e}">Lỗi</div>
+            </div>
+            <div class="row g-3">
+                <div class="col-lg-4">
+                    <label for="maDichVu" class="form-label"><span class="bat-buoc">Dịch vụ</span></label>
+                    <select class="form-select" th:field="*{maDichVu}" th:errorclass="is-invalid">
+                        <option value="">Chọn dịch vụ</option>
+                        <option th:each="dv : ${cacDichVu}" th:value="${dv.maDichVu}"
+                                th:text="|${dv.tenDichVu} · ${@ui.tien(dv.gia)}|">Chụp X-quang</option>
+                    </select>
+                    <div class="invalid-feedback" th:errors="*{maDichVu}">Lỗi</div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <label for="viTriRang" class="form-label">Vị trí răng</label>
+                    <input type="text" class="form-control" th:field="*{viTriRang}" th:errorclass="is-invalid" placeholder="16, 26">
+                    <div class="invalid-feedback" th:errors="*{viTriRang}">Lỗi</div>
+                    <div class="form-text">Nhiều răng thì mỗi răng ghi nhận riêng.</div>
+                </div>
+                <div class="col-lg-5 col-md-6">
+                    <label for="maBacSi" class="form-label" th:classappend="${!laBacSi} ? ''">
+                        <span th:class="${laBacSi} ? '' : 'bat-buoc'">Bác sĩ thực hiện</span>
+                    </label>
+                    <select class="form-select" th:field="*{maBacSi}" th:errorclass="is-invalid">
+                        <option value="" th:text="${laBacSi} ? 'Tôi (bác sĩ đang đăng nhập)' : 'Chọn bác sĩ'">Chọn bác sĩ</option>
+                        <option th:each="bs : ${cacBacSi}" th:value="${bs.maTaiKhoan}" th:text="${bs.hoTen}">Bác sĩ</option>
+                    </select>
+                    <div class="invalid-feedback" th:errors="*{maBacSi}">Lỗi</div>
+                </div>
+                <div class="col-12">
+                    <label for="ketQua" class="form-label">Kết quả</label>
+                    <textarea class="form-control" th:field="*{ketQua}" th:errorclass="is-invalid" rows="2"
+                              placeholder="Mô tả kết quả, ví dụ phim X-quang: sâu ngà răng 16, chưa tổn thương tủy"></textarea>
+                    <div class="invalid-feedback" th:errors="*{ketQua}">Lỗi</div>
+                </div>
+            </div>
+            <div class="d-flex justify-content-end mt-3">
+                <button type="submit" class="btn btn-outline-primary"><i class="bi bi-check2-circle me-1"></i>Hoàn thành</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Hộp thoại ghi tình trạng một răng -->
+    <div class="modal fade" id="rangModal" tabindex="-1" aria-hidden="true" th:if="${duocSua}">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Răng <span data-role="so">16</span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body">
+                    <label class="form-label" for="rangTinhTrang">Tình trạng</label>
+                    <select class="form-select mb-3" id="rangTinhTrang">
+                        <option value="">Bình thường (bỏ đánh dấu)</option>
+                        <option th:each="t : ${cacTinhTrang}" th:value="${t}" th:text="${t}">Sâu răng</option>
+                    </select>
+                    <label class="form-label" for="rangGhiChu">Ghi chú</label>
+                    <input type="text" class="form-control" id="rangGhiChu" maxlength="255" placeholder="Ví dụ: sâu mặt nhai">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Đóng</button>
+                    <button type="button" class="btn btn-primary" data-role="luu">Áp dụng</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script th:src="@{/js/so-do-rang.js}" defer></script>
+</main>
+</body>
+</html>

@@ -503,3 +503,35 @@ tr.nk-mo > td { opacity: .55; }
 .nk-chip:hover { border-color: var(--nk-primary); color: var(--nk-primary-dark); }
 .nk-chip.active { background: var(--nk-primary-soft); border-color: var(--nk-primary); color: var(--nk-primary-dark); }
 .nk-cat-dai { max-width: 520px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ===== Khám bệnh: sơ đồ răng FDI (UC15) ===== */
+.nk-so-do { display: flex; flex-direction: column; align-items: center; gap: .35rem; overflow-x: auto; padding-bottom: .25rem; }
+.nk-ham { display: flex; gap: .9rem; }
+.nk-ham + .nk-ham { padding-top: .5rem; border-top: 2px dashed var(--nk-border); }
+.nk-cung { display: flex; gap: .25rem; }
+.nk-ham-ten { font-size: .7rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--nk-muted); }
+.nk-rang {
+    width: 34px; height: 42px; border-radius: 10px 10px 14px 14px;
+    border: 1.5px solid #cbd5e1; background: #fff; color: #475569;
+    font-size: .75rem; font-weight: 600; font-variant-numeric: tabular-nums; padding: 0;
+    transition: transform .1s, box-shadow .1s;
+}
+.nk-ham + .nk-ham .nk-rang { border-radius: 14px 14px 10px 10px; }
+.nk-rang:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 3px 8px rgba(15, 23, 42, .12); border-color: var(--nk-primary); }
+.nk-rang:disabled { opacity: 1; }
+/* Màu theo thứ tự KhamService.CAC_TINH_TRANG_RANG */
+.nk-rang-0 { --m: #dc2626; } /* Sâu răng */
+.nk-rang-1 { --m: #2563eb; } /* Đã trám */
+.nk-rang-2 { --m: #c026d3; } /* Viêm tủy */
+.nk-rang-3 { --m: #ea580c; } /* Cần nhổ */
+.nk-rang-4 { --m: #64748b; } /* Mất răng */
+.nk-rang-5 { --m: #ca8a04; } /* Răng sứ */
+.nk-rang-6 { --m: #0d9488; } /* Implant */
+.nk-rang-7 { --m: #7c3aed; } /* Mọc lệch */
+.nk-rang-8 { --m: #475569; } /* Khác */
+.nk-rang[class*="nk-rang-"] { background: var(--m); border-color: var(--m); color: #fff; }
+.nk-rang.nk-rang-4 { background: repeating-linear-gradient(45deg, #e2e8f0 0 4px, #f8fafc 4px 8px); color: #64748b; border-style: dashed; }
+.nk-o[class*="nk-rang-"] { background: var(--m); }
+.nk-chu-giai { display: inline-flex; align-items: center; color: var(--nk-muted); }
+.nk-ds-rang li { padding: .2rem 0; }
+.nk-xuong-dong { white-space: pre-line; min-width: 220px; }

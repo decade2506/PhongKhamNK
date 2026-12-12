@@ -52,8 +52,13 @@ public class BenhNhanController {
     }
 
     @GetMapping("/them")
-    public String formThem(Model model) {
-        model.addAttribute("form", new BenhNhanForm());
+    public String formThem(@RequestParam(required = false) String hoTen,
+                           @RequestParam(required = false) String soDienThoai, Model model) {
+        // Điền sẵn khi tạo hồ sơ từ một lịch hẹn của người chưa có hồ sơ
+        BenhNhanForm form = new BenhNhanForm();
+        form.setHoTen(hoTen);
+        form.setSoDienThoai(soDienThoai);
+        model.addAttribute("form", form);
         return "benhnhan/form";
     }
 

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout('Tài khoản', ~{::main})}" lang="vi">
+<body>
+<main>
+    <!-- Thanh công cụ: tìm kiếm + lọc + thêm mới -->
+    <form class="nk-toolbar" method="get" th:action="@{/tai-khoan}">
+        <div class="d-flex flex-wrap gap-2 flex-grow-1">
+            <div class="nk-search">
+                <i class="bi bi-search"></i>
+                <input type="search" class="form-control" name="tuKhoa" th:value="${tuKhoa}"
+                       placeholder="Tìm theo họ tên, tên đăng nhập, mã..." aria-label="Từ khóa">
+            </div>
+            <select class="form-select w-auto" name="vaiTro" aria-label="Vai trò" onchange="this.form.submit()">
+                <option value="">Mọi vai trò</option>
+                <option th:each="v : ${cacVaiTro}" th:value="${v}" th:text="${v.nhan}" th:selected="${v == vaiTro}">Vai trò</option>
+            </select>
+            <select class="form-select w-auto" name="trangThai" aria-label="Trạng thái" onchange="this.form.submit()">
+                <option value="">Mọi trạng thái</option>
+                <option th:each="t : ${cacTrangThai}" th:value="${t}" th:text="${t.nhan}" th:selected="${t == trangThai}">Trạng thái</option>
+            </select>
+            <button class="btn btn-outline-secondary" type="submit"><i class="bi bi-funnel"></i> Lọc</button>
+        </div>
+        <a class="btn btn-primary" th:href="@{/tai-khoan/them}"><i class="bi bi-plus-lg me-1"></i>Thêm tài khoản</a>
+    </form>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                <tr>
+                    <th>Mã</th>
+                    <th>Người dùng</th>
+                    <th>Vai trò</th>
+                    <th class="d-none d-md-table-cell">Liên hệ</th>
+                    <th>Trạng thái</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="tk : ${trang.content}" th:with="laToi=${tk.maTaiKhoan == #authentication.principal.maTaiKhoan}">
+                    <td class="text-secondary fw-medium" th:text="${tk.maTaiKhoan}">TK0001</td>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="nk-avatar" th:text="${@ui.chuCaiDau(tk.hoTen)}">A</span>
+                            <div>
+                                <div class="fw-semibold">
+                                    <span th:text="${tk.hoTen}">Họ tên</span>
+                                    <span th:if="${laToi}" class="badge text-bg-light border ms-1">Bạn</span>
+                                </div>
+                                <div class="small text-secondary" th:text="'@' + ${tk.tenDangNhap}">@tendangnhap</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <span th:replace="~{fragments/ui :: badge(${tk.vaiTro})}"></span>
+                        <div class="small text-secondary mt-1" th:if="${tk.chuyenMon}" th:text="${tk.chuyenMon}">Chuyên môn</div>
+                    </td>
+                    <td class="d-none d-md-table-cell text-secondary" th:text="${tk.thongTinLienHe} ?: '—'">0905...</td>
+                    <td><span th:replace="~{fragments/ui :: badge(${tk.trangThai})}"></span></td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-light" th:href="@{/tai-khoan/{ma}/sua(ma=${tk.maTaiKhoan})}" title="Sửa">
+                            <i class="bi bi-pencil"></i><span class="d-none d-xl-inline ms-1">Sửa</span>
+                        </a>
+                        <form th:unless="${laToi or !tk.dangHoatDong()}" class="d-inline" method="post"
+                              th:action="@{/tai-khoan/{ma}/khoa(ma=${tk.maTaiKhoan})}"
+                              th:attr="data-confirm=|Khóa tài khoản ${tk.tenDangNhap}? Người dùng sẽ không đăng nhập được cho đến khi được kích hoạt lại.|"
+                              data-confirm-title="Khóa tài khoản" data-confirm-button="Khóa" data-confirm-variant="danger">
+                            <button class="btn btn-sm btn-light text-danger" type="submit" title="Khóa">
+                                <i class="bi bi-lock"></i><span class="d-none d-xl-inline ms-1">Khóa</span>
+                            </button>
+                        </form>
+                        <form th:unless="${tk.dangHoatDong()}" class="d-inline" method="post"
+                              th:action="@{/tai-khoan/{ma}/kich-hoat(ma=${tk.maTaiKhoan})}"
+                              th:attr="data-confirm=|Kích hoạt lại tài khoản ${tk.tenDangNhap}?|"
+                              data-confirm-title="Kích hoạt tài khoản" data-confirm-button="Kích hoạt">
+                            <button class="btn btn-sm btn-light text-success" type="submit" title="Kích hoạt">
+                                <i class="bi bi-unlock"></i><span class="d-none d-xl-inline ms-1">Kích hoạt</span>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <th:block th:if="${trang.empty}"><div th:replace="~{fragments/ui :: trong('bi-person-x', 'Không tìm thấy tài khoản phù hợp')}"></div></th:block>
+        <div th:replace="~{fragments/ui :: phanTrang(${trang})}"></div>
+    </div>
+</main>
+</body>
+</html>

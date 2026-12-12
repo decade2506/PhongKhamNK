@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(${taiKhoan == null} ? 'Thêm tài khoản' : 'Cập nhật tài khoản', ~{::main})}" lang="vi">
+<body>
+<main th:with="laSua=${taiKhoan != null}">
+    <a th:href="@{/tai-khoan}" class="text-decoration-none small d-inline-flex align-items-center gap-1 mb-3">
+        <i class="bi bi-arrow-left"></i> Danh sách tài khoản
+    </a>
+
+    <div class="row">
+        <div class="col-xl-8">
+            <form class="card" method="post" th:object="${form}" novalidate
+                  th:action="${laSua} ? @{/tai-khoan/{ma}/sua(ma=${taiKhoan.maTaiKhoan})} : @{/tai-khoan/them}">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span th:text="${laSua} ? 'Tài khoản ' + ${taiKhoan.maTaiKhoan} : 'Tài khoản mới'">Tài khoản mới</span>
+                    <th:block th:if="${laSua}"><span th:replace="~{fragments/ui :: badge(${taiKhoan.trangThai})}"></span></th:block>
+                </div>
+                <div class="card-body">
+                    <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger py-2">
+                        <div th:each="e : ${#fields.globalErrors()}" th:text="${e}">Lỗi</div>
+                    </div>
+
+                    <h3 class="h6 fw-bold text-secondary mb-3">Thông tin đăng nhập</h3>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label for="tenDangNhap" class="form-label"><span class="bat-buoc">Tên đăng nhập</span></label>
+                            <input type="text" class="form-control" th:field="*{tenDangNhap}" th:errorclass="is-invalid"
+                                   th:readonly="${laSua}" th:classappend="${laSua} ? 'bg-light'" autocomplete="off">
+                            <div class="invalid-feedback" th:errors="*{tenDangNhap}">Lỗi</div>
+                            <div class="form-text" th:if="${laSua}">Tên đăng nhập không thể thay đổi.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="matKhau" class="form-label">
+                                <span th:class="${laSua} ? '' : 'bat-buoc'" th:text="${laSua} ? 'Mật khẩu mới' : 'Mật khẩu'">Mật khẩu</span>
+                            </label>
+                            <input type="password" class="form-control" id="matKhau" name="matKhau"
+                                   th:classappend="${#fields.hasErrors('matKhau')} ? 'is-invalid'" autocomplete="new-password">
+                            <div class="invalid-feedback" th:errors="*{matKhau}">Lỗi</div>
+                            <div class="form-text" th:text="${laSua} ? 'Để trống nếu không đổi mật khẩu.' : 'Ít nhất 6 ký tự.'">Ít nhất 6 ký tự.</div>
+                        </div>
+                    </div>
+
+                    <h3 class="h6 fw-bold text-secondary mb-3">Thông tin người dùng</h3>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label for="hoTen" class="form-label"><span class="bat-buoc">Họ tên</span></label>
+                            <input type="text" class="form-control" th:field="*{hoTen}" th:errorclass="is-invalid">
+                            <div class="invalid-feedback" th:errors="*{hoTen}">Lỗi</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="thongTinLienHe" class="form-label">Thông tin liên hệ</label>
+                            <input type="text" class="form-control" th:field="*{thongTinLienHe}" th:errorclass="is-invalid"
+                                   placeholder="Số điện thoại, email">
+                            <div class="invalid-feedback" th:errors="*{thongTinLienHe}">Lỗi</div>
+                        </div>
+                    </div>
+
+                    <h3 class="h6 fw-bold text-secondary mb-3">Vai trò</h3>
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-4" th:each="v : ${cacVaiTro}">
+                            <input type="radio" class="btn-check" th:field="*{vaiTro}" th:value="${v}" autocomplete="off">
+                            <label class="btn btn-outline-primary w-100 text-start py-2" th:for="${#ids.prev('vaiTro')}">
+                                <i class="bi me-1"
+                                   th:classappend="${v.name() == 'QUAN_TRI'} ? 'bi-shield-check' : (${v.name() == 'BAC_SI'} ? 'bi-heart-pulse' : 'bi-person-badge')"></i>
+                                <span th:text="${v.nhan}">Vai trò</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="invalid-feedback d-block mb-3" th:if="${#fields.hasErrors('vaiTro')}" th:errors="*{vaiTro}">Lỗi</div>
+
+                    <div id="khoiChuyenMon" class="row g-3">
+                        <div class="col-md-6">
+                            <label for="chuyenMon" class="form-label"><span class="bat-buoc">Chuyên môn</span></label>
+                            <input type="text" class="form-control" th:field="*{chuyenMon}" th:errorclass="is-invalid"
+                                   placeholder="Ví dụ: Nha khoa tổng quát, Chỉnh nha">
+                            <div class="invalid-feedback" th:errors="*{chuyenMon}">Lỗi</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent d-flex justify-content-end gap-2 py-3">
+                    <a th:href="@{/tai-khoan}" class="btn btn-light">Hủy</a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg me-1"></i><span th:text="${laSua} ? 'Lưu thay đổi' : 'Tạo tài khoản'">Lưu</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Chỉ hiện ô "Chuyên môn" khi chọn vai trò Bác sĩ
+        (() => {
+            const khoi = document.getElementById('khoiChuyenMon');
+            const capNhat = () => {
+                const chon = document.querySelector('input[name="vaiTro"]:checked');
+                khoi.classList.toggle('d-none', !chon || chon.value !== 'BAC_SI');
+            };
+            document.querySelectorAll('input[name="vaiTro"]').forEach(r => r.addEventListener('change', capNhat));
+            capNhat();
+        })();
+    </script>
+</main>
+</body>
+</html>

@@ -34,6 +34,8 @@ Mở http://localhost:8080
 
 Trong Eclipse: **File → Import → Maven → Existing Maven Projects**, chọn thư mục repo, rồi chạy `NhaKhoaApplication` bằng **Run As → Java Application** (hoặc **Spring Boot App** nếu đã cài Spring Tools).
 
+Dự án dùng **Lombok** (`@Getter`, `@Setter`, `@RequiredArgsConstructor`). Maven tự xử lý khi build, nhưng Eclipse cần cài Lombok thì mới không báo lỗi thiếu getter. Chạy `java -jar lombok.jar`, chọn thư mục Eclipse rồi khởi động lại Eclipse. File `lombok.jar` nằm trong `~/.m2/repository/org/projectlombok/lombok/<phiên bản>/`. IntelliJ có sẵn hỗ trợ Lombok.
+
 ## Các lệnh hay dùng
 | Việc | Lệnh |
 |---|---|

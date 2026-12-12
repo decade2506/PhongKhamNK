@@ -48,8 +48,9 @@ class TrangChuControllerTest {
     void quanTri() throws Exception {
         mvc.perform(get("/"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(allOf(containsString("Bị khóa"), containsString("Ca làm việc hôm nay"),
-                        containsString("/tai-khoan?vaiTro=BAC_SI"))))
-                .andExpect(content().string(not(containsString("Hóa đơn còn nợ"))));
+                .andExpect(content().string(allOf(containsString("Bị khóa"), containsString("/tai-khoan?vaiTro=BAC_SI"))))
+                .andExpect(content().string(not(containsString("Hóa đơn còn nợ"))))
+                // Quản trị viên chỉ quản lý tài khoản, không thấy lịch làm việc
+                .andExpect(content().string(not(containsString("Ca làm việc hôm nay"))));
     }
 }

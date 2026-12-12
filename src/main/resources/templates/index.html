@@ -192,14 +192,14 @@
     <th:block th:if="${bs != null}">
         <div class="row g-3 mb-4">
             <div class="col-md-4">
-                <a class="card nk-so-lieu text-decoration-none h-100" th:href="@{/lich-lam-viec}">
+                <div class="card nk-so-lieu h-100">
                     <div class="card-body">
                         <div class="nk-so-lieu-nhan"><i class="bi bi-clock"></i> Ca làm việc hôm nay</div>
                         <div class="nk-so-lieu-so fs-5" th:if="${#lists.isEmpty(bs.caHomNay)}">Không có ca</div>
                         <div class="nk-so-lieu-so fs-5" th:each="ca : ${bs.caHomNay}"
                              th:text="|${#temporals.format(ca.gioBatDau, 'HH:mm')} – ${#temporals.format(ca.gioKetThuc, 'HH:mm')}|">08:00 – 11:30</div>
                     </div>
-                </a>
+                </div>
             </div>
             <div class="col-md-4">
                 <a class="card nk-so-lieu text-decoration-none h-100" th:href="@{/kham}">
@@ -316,39 +316,16 @@
         </div>
 
         <div class="row g-3">
-            <div class="col-xl-7">
-                <div class="card h-100">
-                    <div class="card-header d-flex justify-content-between align-items-center">
-                        <span><i class="bi bi-calendar-week me-2"></i>Ca làm việc hôm nay</span>
-                        <a class="small" th:href="@{/lich-lam-viec}">Lịch làm việc</a>
-                    </div>
-                    <ul class="list-group list-group-flush" th:unless="${#lists.isEmpty(qt.caHomNay)}">
-                        <li class="list-group-item d-flex justify-content-between align-items-center" th:each="ca : ${qt.caHomNay}">
-                            <span class="d-flex align-items-center gap-2">
-                                <span class="nk-avatar" th:text="${@ui.chuCaiDau(ca.bacSi.hoTen)}">T</span>
-                                <span class="fw-semibold" th:text="|BS. ${ca.bacSi.hoTen}|">BS</span>
-                            </span>
-                            <span class="text-secondary"
-                                  th:text="|${#temporals.format(ca.gioBatDau, 'HH:mm')} – ${#temporals.format(ca.gioKetThuc, 'HH:mm')}|">08:00 – 11:30</span>
-                        </li>
-                    </ul>
-                    <th:block th:if="${#lists.isEmpty(qt.caHomNay)}">
-                        <div th:replace="~{fragments/ui :: trong('bi-calendar', 'Hôm nay không có ca làm việc')}"></div>
-                    </th:block>
-                </div>
-            </div>
-            <div class="col-xl-5 d-flex flex-column gap-3">
-                <a class="nk-quick" th:href="@{/tai-khoan/them}">
+            <div class="col-md-6">
+                <a class="nk-quick h-100" th:href="@{/tai-khoan/them}">
                     <span class="nk-quick-icon"><i class="bi bi-person-plus"></i></span>
                     <span><strong>Tạo tài khoản</strong><span>Cấp tài khoản cho nhân viên, bác sĩ</span></span>
                 </a>
-                <a class="nk-quick" th:href="@{/tai-khoan}">
+            </div>
+            <div class="col-md-6">
+                <a class="nk-quick h-100" th:href="@{/tai-khoan}">
                     <span class="nk-quick-icon"><i class="bi bi-person-gear"></i></span>
                     <span><strong>Quản lý tài khoản</strong><span>Gán vai trò, khóa hoặc kích hoạt</span></span>
-                </a>
-                <a class="nk-quick" th:href="@{/lich-lam-viec/tao}">
-                    <span class="nk-quick-icon"><i class="bi bi-calendar-plus"></i></span>
-                    <span><strong>Tạo ca làm việc</strong><span>Thiết lập lịch làm việc của bác sĩ</span></span>
                 </a>
             </div>
         </div>

@@ -2,7 +2,7 @@
 <html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
       th:replace="~{fragments/layout :: layout('Lịch làm việc', ~{::main})}" lang="vi">
 <body>
-<main th:with="duocSua=${#authorization.expression('hasAnyRole(''QUAN_TRI'', ''NHAN_VIEN'')')}">
+<main>
 
     <div class="nk-toolbar">
         <!-- Chọn bác sĩ -->
@@ -28,7 +28,7 @@
             <a class="btn btn-outline-secondary" th:href="@{/lich-lam-viec(bacSi=${bacSi})}">Tuần này</a>
         </div>
 
-        <a th:if="${duocSua}" class="btn btn-primary" th:href="@{/lich-lam-viec/tao(bacSi=${bacSi}, tuan=${thuHai})}">
+        <a class="btn btn-primary" th:href="@{/lich-lam-viec/tao(bacSi=${bacSi}, tuan=${thuHai})}">
             <i class="bi bi-plus-lg me-1"></i>Thêm ca làm việc
         </a>
     </div>
@@ -54,7 +54,7 @@
                     <td th:each="cacCa, s : ${h.theoNgay}" th:classappend="${cacNgay[s.index] == homNay} ? 'nk-hom-nay'">
                         <div th:each="ca : ${cacCa}" class="nk-ca">
                             <span th:text="|${#temporals.format(ca.gioBatDau, 'HH:mm')}–${#temporals.format(ca.gioKetThuc, 'HH:mm')}|">08:00–12:00</span>
-                            <form th:if="${duocSua}" method="post" th:action="@{/lich-lam-viec/{id}/xoa(id=${ca.maLLV})}"
+                            <form method="post" th:action="@{/lich-lam-viec/{id}/xoa(id=${ca.maLLV})}"
                                   th:attr="data-confirm=|Xóa ca ${#temporals.format(ca.gioBatDau, 'HH:mm')}–${#temporals.format(ca.gioKetThuc, 'HH:mm')} ngày ${#temporals.format(ca.ngay, 'dd/MM/yyyy')} của ${h.bacSi.hoTen}?|"
                                   data-confirm-title="Xóa ca làm việc" data-confirm-button="Xóa ca" data-confirm-variant="danger">
                                 <input type="hidden" name="bacSi" th:value="${bacSi}">

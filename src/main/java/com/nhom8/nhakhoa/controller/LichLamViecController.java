@@ -1,10 +1,8 @@
 package com.nhom8.nhakhoa.controller;
 
-import com.nhom8.nhakhoa.config.NguoiDungDangNhap;
 import com.nhom8.nhakhoa.dto.LichLamViecForm;
 import com.nhom8.nhakhoa.entity.LichLamViec;
 import com.nhom8.nhakhoa.entity.TaiKhoan;
-import com.nhom8.nhakhoa.entity.enums.VaiTro;
 import com.nhom8.nhakhoa.service.LichLamViecService;
 import com.nhom8.nhakhoa.service.LichLamViecService.KetQuaTaoCa;
 import com.nhom8.nhakhoa.service.NghiepVuException;
@@ -12,7 +10,6 @@ import com.nhom8.nhakhoa.service.TaiKhoanService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -33,7 +30,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.IntStream;
 
-/** Lịch làm việc bác sĩ theo tuần. Quản trị viên và nhân viên thêm/xóa ca, bác sĩ chỉ xem. */
+/** UC38: lịch làm việc bác sĩ theo tuần. Chỉ nhân viên phòng khám xem, thêm và xóa ca. */
 @Controller
 @RequestMapping("/lich-lam-viec")
 @RequiredArgsConstructor
@@ -50,12 +47,7 @@ public class LichLamViecController {
     @GetMapping
     public String theoTuan(@RequestParam(required = false) String bacSi,
                            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate tuan,
-                           @AuthenticationPrincipal NguoiDungDangNhap nguoiDung,
                            Model model) {
-        // Bác sĩ mở trang lần đầu thì mặc định xem lịch của chính mình
-        if (bacSi == null && nguoiDung.getVaiTro() == VaiTro.BAC_SI) {
-            bacSi = nguoiDung.getMaTaiKhoan();
-        }
         String maBacSi = (bacSi == null || bacSi.isBlank()) ? null : bacSi;
         LocalDate thuHai = (tuan == null ? LocalDate.now() : tuan).with(DayOfWeek.MONDAY);
         List<LocalDate> cacNgay = IntStream.range(0, 7).mapToObj(thuHai::plusDays).toList();

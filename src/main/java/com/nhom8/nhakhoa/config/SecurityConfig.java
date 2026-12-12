@@ -32,9 +32,8 @@ public class SecurityConfig {
                 // Người dùng và phân quyền: chỉ quản trị viên
                 .requestMatchers("/tai-khoan/**").hasRole(QUAN_TRI)
 
-                // Lịch làm việc: bác sĩ chỉ xem trang lịch tuần, không mở được form tạo ca
-                .requestMatchers(HttpMethod.GET, "/lich-lam-viec").hasAnyRole(QUAN_TRI, NHAN_VIEN, BAC_SI)
-                .requestMatchers("/lich-lam-viec/**").hasAnyRole(QUAN_TRI, NHAN_VIEN)
+                // Lịch làm việc (UC38): chỉ nhân viên xem, tạo và xóa ca
+                .requestMatchers("/lich-lam-viec", "/lich-lam-viec/**").hasRole(NHAN_VIEN)
 
                 // Bệnh nhân, lịch hẹn: nhân viên quản lý, bác sĩ xem (không mở được form thêm/sửa)
                 .requestMatchers(HttpMethod.GET, "/benh-nhan/them", "/benh-nhan/*/sua",

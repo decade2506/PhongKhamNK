@@ -100,12 +100,24 @@ class QuanTriControllerTest {
 
     @Test
     @WithUserDetails("bacsi1")
-    void bacSiXemLichCuaMinhKhongDuocSua() throws Exception {
-        mvc.perform(get("/lich-lam-viec")).andExpect(status().isOk())
-                .andExpect(content().string(containsString("Lê Minh Tâm")))
-                .andExpect(content().string(not(containsString("Thêm ca làm việc"))))
-                .andExpect(content().string(not(containsString("Võ Thị Hồng Nhung</div>"))));
+    void bacSiKhongVaoDuocLichLamViec() throws Exception {
+        mvc.perform(get("/lich-lam-viec")).andExpect(status().isForbidden());
         mvc.perform(get("/lich-lam-viec/tao")).andExpect(status().isForbidden());
+        // Bác sĩ chỉ xem ca của mình qua thẻ trên trang chủ, sidebar không có link lịch làm việc
+        mvc.perform(get("/")).andExpect(status().isOk())
+                .andExpect(content().string(containsString("Ca làm việc hôm nay")))
+                .andExpect(content().string(not(containsString("/lich-lam-viec"))));
+    }
+
+    @Test
+    @WithUserDetails("admin")
+    void quanTriKhongVaoDuocLichLamViec() throws Exception {
+        mvc.perform(get("/lich-lam-viec")).andExpect(status().isForbidden());
+        mvc.perform(get("/lich-lam-viec/tao")).andExpect(status().isForbidden());
+        mvc.perform(post("/lich-lam-viec/1/xoa").with(csrf())).andExpect(status().isForbidden());
+        mvc.perform(get("/")).andExpect(status().isOk())
+                .andExpect(content().string(not(containsString("/lich-lam-viec"))))
+                .andExpect(content().string(not(containsString("Tạo ca làm việc"))));
     }
 
     @Test

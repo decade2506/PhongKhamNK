@@ -64,8 +64,8 @@ public class TongQuanService {
         }
     }
 
-    /** Quản trị viên: số tài khoản theo vai trò / trạng thái, bác sĩ có ca hôm nay. */
-    public record QuanTri(Map<VaiTro, Long> theoVaiTro, long dangHoatDong, long biKhoa, List<LichLamViec> caHomNay) {
+    /** Quản trị viên: số tài khoản theo vai trò / trạng thái. */
+    public record QuanTri(Map<VaiTro, Long> theoVaiTro, long dangHoatDong, long biKhoa) {
     }
 
     public NhanVien nhanVien() {
@@ -96,8 +96,7 @@ public class TongQuanService {
         for (VaiTro v : VaiTro.values()) {
             theoVaiTro.put(v, taiKhoanRepo.countByVaiTro(v));
         }
-        LocalDate homNay = LocalDate.now();
         return new QuanTri(theoVaiTro, taiKhoanRepo.countByTrangThai(TrangThaiTaiKhoan.DANG_HOAT_DONG),
-                taiKhoanRepo.countByTrangThai(TrangThaiTaiKhoan.BI_KHOA), lichLamViecRepo.timTrongKhoang(null, homNay, homNay));
+                taiKhoanRepo.countByTrangThai(TrangThaiTaiKhoan.BI_KHOA));
     }
 }

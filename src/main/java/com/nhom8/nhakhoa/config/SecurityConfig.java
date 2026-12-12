@@ -42,7 +42,10 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/benh-nhan/**", "/lich-hen/**").hasAnyRole(NHAN_VIEN, BAC_SI)
                 .requestMatchers("/benh-nhan/**", "/lich-hen/**").hasRole(NHAN_VIEN)
 
-                // Khám và điều trị: bác sĩ ghi nhận, nhân viên xem
+                // Khám và điều trị: bác sĩ ghi nhận, nhân viên xem.
+                // UC17: dịch vụ đã thực hiện do bác sĩ hoặc nhân viên ghi nhận
+                .requestMatchers(HttpMethod.GET, "/kham/moi").hasRole(BAC_SI)
+                .requestMatchers(HttpMethod.POST, "/kham/*/dich-vu").hasAnyRole(NHAN_VIEN, BAC_SI)
                 .requestMatchers(HttpMethod.GET, "/kham/**", "/ke-hoach/**").hasAnyRole(NHAN_VIEN, BAC_SI)
                 .requestMatchers("/kham/**", "/ke-hoach/**").hasRole(BAC_SI)
 

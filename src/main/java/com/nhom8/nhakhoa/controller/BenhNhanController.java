@@ -9,6 +9,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -85,8 +87,14 @@ public class BenhNhanController {
 
     /** Hồ sơ bệnh nhân: thông tin, lịch hẹn, lịch sử khám, kế hoạch điều trị, hóa đơn. */
     @GetMapping("/{ma}")
-    public String chiTiet(@PathVariable String ma, Model model) {
-        model.addAttribute("hoSo", benhNhanService.hoSo(ma));
+    public String chiTiet(@PathVariable String ma,
+                          @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate tuNgay,
+                          @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate denNgay,
+                          Model model) {
+        // tuNgay, denNgay: lọc tiến trình điều trị theo khoảng thời gian (UC07)
+        model.addAttribute("hoSo", benhNhanService.hoSo(ma, tuNgay, denNgay));
+        model.addAttribute("tuNgay", tuNgay);
+        model.addAttribute("denNgay", denNgay);
         return "benhnhan/chi-tiet";
     }
 

@@ -83,11 +83,11 @@ Nguồn yêu cầu: `UML_QuanLyPhongKhamNhaKhoa_ĐHKH.docx` (37 use case, 16 b�
 - [x] Ghi nhận lần khám (UC14): từ lịch hẹn hôm nay (đã xác nhận, đã có hồ sơ, chưa khám) hoặc khám trực tiếp; hiển thị tiền sử bệnh nổi bật
 - [x] Kết quả và chẩn đoán (UC15): sơ đồ răng 32 răng FDI, bấm từng răng chọn tình trạng (9 loại, có màu) + ghi chú; chỉ bác sĩ khám được sửa
 - [x] Dịch vụ chẩn đoán trong lần khám (phần UC17): chọn dịch vụ đang hoạt động, nhiều răng thì mỗi răng một bản ghi, nhập kết quả; bác sĩ hoặc nhân viên (phải chọn bác sĩ thực hiện)
-- [ ] Lập kế hoạch điều trị (UC16): nhiều giai đoạn, mỗi giai đoạn chọn dịch vụ đang hoạt động, tự tính chi phí dự kiến
-- [ ] Ghi nhận dịch vụ đã thực hiện theo giai đoạn của kế hoạch (phần còn lại của UC17)
-- [ ] Cập nhật trạng thái giai đoạn (UC18) theo sơ đồ trạng thái 2.3.3
-- [ ] Tra cứu hồ sơ điều trị (UC19)
-- [ ] Hoàn thiện các tab hồ sơ bệnh nhân: lịch sử khám (UC05), dịch vụ chẩn đoán (UC06), tiến trình dạng timeline (UC07)
+- [x] Lập kế hoạch điều trị (UC16): nhiều giai đoạn, mỗi giai đoạn chọn dịch vụ đang hoạt động, tự tính chi phí dự kiến
+- [x] Ghi nhận dịch vụ đã thực hiện theo giai đoạn của kế hoạch (phần còn lại của UC17)
+- [x] Cập nhật trạng thái giai đoạn (UC18) theo sơ đồ trạng thái 2.3.3
+- [x] Tra cứu hồ sơ điều trị (UC19)
+- [x] Hoàn thiện các tab hồ sơ bệnh nhân: lịch sử khám (UC05), dịch vụ chẩn đoán (UC06), tiến trình dạng timeline (UC07)
 
 ## Giai đoạn 8 — Hóa đơn & thanh toán (UC23–28)
 - [ ] Lập hóa đơn (UC23): chọn các DVTH chưa lập hóa đơn của bệnh nhân, giá lấy từ bảng giá tại thời điểm lập

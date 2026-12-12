@@ -37,6 +37,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (formDangCho && formDangCho.dataset.daXacNhan !== '1') formDangCho = null;
     });
 
+    // Mở đúng tab theo #hash trên URL (ví dụ /benh-nhan/BN0001#tab-tien-trinh)
+    if (location.hash) {
+        const nutTab = document.querySelector('[data-bs-toggle="tab"][data-bs-target="' + CSS.escape(location.hash) + '"]');
+        if (nutTab) bootstrap.Tab.getOrCreateInstance(nutTab).show();
+    }
+
     // Tự ẩn thông báo thành công sau 5 giây
     document.querySelectorAll('.alert[data-tu-an]').forEach((el) => {
         setTimeout(() => bootstrap.Alert.getOrCreateInstance(el).close(), 5000);

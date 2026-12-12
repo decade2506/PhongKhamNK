@@ -24,6 +24,14 @@
                         <span><i class="bi bi-calendar-plus me-1"></i>Hồ sơ từ <span th:text="${#temporals.format(bn.ngayTaoHoSo, 'dd/MM/yyyy')}">12/12/2026</span></span>
                     </div>
                 </div>
+                <div class="d-flex gap-2" sec:authorize="hasRole('BAC_SI')">
+                    <a class="btn btn-light border" th:href="@{/kham/moi(benhNhan=${bn.maBenhNhan})}">
+                        <i class="bi bi-clipboard2-pulse me-1"></i>Khám
+                    </a>
+                    <a class="btn btn-primary" th:href="@{/ke-hoach/moi(benhNhan=${bn.maBenhNhan})}">
+                        <i class="bi bi-journal-plus me-1"></i>Lập kế hoạch điều trị
+                    </a>
+                </div>
                 <div class="d-flex gap-2" sec:authorize="hasRole('NHAN_VIEN')">
                     <a class="btn btn-light border" th:href="@{/benh-nhan/{ma}/sua(ma=${bn.maBenhNhan})}">
                         <i class="bi bi-pencil me-1"></i>Cập nhật
@@ -77,6 +85,17 @@
                     </button>
                 </li>
                 <li class="nav-item" role="presentation">
+                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-chan-doan" type="button" role="tab">
+                        <i class="bi bi-file-medical me-1"></i>Dịch vụ chẩn đoán
+                        <span class="badge rounded-pill text-bg-light border ms-1" th:text="${#lists.size(hoSo.dichVuChanDoans)}">0</span>
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-tien-trinh" type="button" role="tab">
+                        <i class="bi bi-bar-chart-steps me-1"></i>Tiến trình
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
                     <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-ke-hoach" type="button" role="tab">
                         <i class="bi bi-journal-medical me-1"></i>Kế hoạch điều trị
                         <span class="badge rounded-pill text-bg-light border ms-1" th:text="${#lists.size(hoSo.keHoachs)}">0</span>
@@ -103,20 +122,82 @@
                 <div class="table-responsive" th:unless="${#lists.isEmpty(hoSo.lanKhams)}">
                     <table class="table table-hover align-middle">
                         <thead>
-                        <tr><th>Thời gian</th><th>Bác sĩ</th><th>Lý do khám</th><th>Chẩn đoán</th></tr>
+                        <tr><th>Mã</th><th>Thời gian</th><th>Bác sĩ</th><th>Lý do khám</th><th>Chẩn đoán</th><th></th></tr>
                         </thead>
                         <tbody>
                         <tr th:each="lk : ${hoSo.lanKhams}">
+                            <td class="text-secondary fw-medium" th:text="${lk.maLanKham}">LK0001</td>
                             <td class="text-nowrap" th:text="${#temporals.format(lk.thoiGianKham, 'dd/MM/yyyy HH:mm')}">12/12/2026 09:00</td>
                             <td th:text="${lk.bacSi.hoTen}">Bác sĩ</td>
                             <td th:text="${lk.lyDoKham} ?: '—'">Lý do</td>
                             <td th:text="${lk.chanDoan} ?: 'Chưa có chẩn đoán'" th:classappend="${lk.chanDoan == null} ? 'text-secondary'">Chẩn đoán</td>
+                            <td class="text-end"><a class="btn btn-sm btn-light" th:href="@{/kham/{ma}(ma=${lk.maLanKham})}">Chi tiết</a></td>
                         </tr>
                         </tbody>
                     </table>
                 </div>
                 <th:block th:if="${#lists.isEmpty(hoSo.lanKhams)}">
                     <div th:replace="~{fragments/ui :: trong('bi-clipboard2', 'Bệnh nhân chưa có lần khám nào')}"></div>
+                </th:block>
+            </div>
+
+            <!-- UC06: dịch vụ chẩn đoán đã thực hiện -->
+            <div class="tab-pane fade" id="tab-chan-doan" role="tabpanel">
+                <div class="table-responsive" th:unless="${#lists.isEmpty(hoSo.dichVuChanDoans)}">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                        <tr><th>Thời gian</th><th>Dịch vụ</th><th>Răng</th><th>Bác sĩ</th><th>Kết quả</th><th></th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="d : ${hoSo.dichVuChanDoans}">
+                            <td class="text-nowrap" th:text="${#temporals.format(d.thoiGianThucHien, 'dd/MM/yyyy HH:mm')}">12/12/2026</td>
+                            <td class="fw-semibold" th:text="${d.dichVu.tenDichVu}">Chụp X-quang</td>
+                            <td th:text="${d.viTriRang} ?: '—'">16</td>
+                            <td th:text="${d.bacSi.hoTen}">Bác sĩ</td>
+                            <td class="nk-xuong-dong" th:text="${d.ketQua} ?: '—'">Kết quả</td>
+                            <td class="text-end"><a class="btn btn-sm btn-light" th:href="@{/kham/{ma}(ma=${d.lanKham.maLanKham})}"
+                                                    th:text="${d.lanKham.maLanKham}">LK0001</a></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <th:block th:if="${#lists.isEmpty(hoSo.dichVuChanDoans)}">
+                    <div th:replace="~{fragments/ui :: trong('bi-file-medical', 'Chưa có dịch vụ chẩn đoán nào')}"></div>
+                </th:block>
+            </div>
+
+            <!-- UC07: tiến trình điều trị theo thời gian -->
+            <div class="tab-pane fade" id="tab-tien-trinh" role="tabpanel">
+                <form class="d-flex flex-wrap align-items-end gap-2 p-3 border-bottom" method="get"
+                      th:action="@{/benh-nhan/{ma}(ma=${bn.maBenhNhan})} + '#tab-tien-trinh'">
+                    <div>
+                        <label class="form-label small text-secondary mb-1" for="tuNgay">Từ ngày</label>
+                        <input type="date" class="form-control form-control-sm" id="tuNgay" name="tuNgay" th:value="${tuNgay}">
+                    </div>
+                    <div>
+                        <label class="form-label small text-secondary mb-1" for="denNgay">Đến ngày</label>
+                        <input type="date" class="form-control form-control-sm" id="denNgay" name="denNgay" th:value="${denNgay}">
+                    </div>
+                    <button class="btn btn-sm btn-outline-secondary" type="submit">Xem</button>
+                    <a th:if="${tuNgay != null or denNgay != null}" class="btn btn-sm btn-link text-secondary"
+                       th:href="@{/benh-nhan/{ma}(ma=${bn.maBenhNhan})} + '#tab-tien-trinh'">Toàn bộ</a>
+                </form>
+                <ul class="nk-timeline" th:unless="${#lists.isEmpty(hoSo.tienTrinh)}">
+                    <li th:each="sk : ${hoSo.tienTrinh}" th:class="|nk-moc nk-moc-${sk.loai}|">
+                        <span class="nk-moc-icon">
+                            <i class="bi" th:classappend="${sk.loai == 'kham'} ? 'bi-clipboard2-pulse'
+                                : (${sk.loai == 'ke-hoach'} ? 'bi-journal-medical'
+                                : (${sk.loai == 'chan-doan'} ? 'bi-file-medical' : 'bi-check2-circle'))"></i>
+                        </span>
+                        <div class="nk-moc-noi-dung">
+                            <div class="small text-secondary" th:text="${#temporals.format(sk.thoiGian, 'dd/MM/yyyy HH:mm')}">12/12/2026</div>
+                            <a class="fw-semibold text-decoration-none text-body" th:href="@{${sk.url}}" th:text="${sk.tieuDe}">Tiêu đề</a>
+                            <div class="small text-secondary nk-xuong-dong" th:if="${sk.moTa}" th:text="${sk.moTa}">Mô tả</div>
+                        </div>
+                    </li>
+                </ul>
+                <th:block th:if="${#lists.isEmpty(hoSo.tienTrinh)}">
+                    <div th:replace="~{fragments/ui :: trong('bi-bar-chart-steps', 'Chưa có mốc điều trị trong khoảng thời gian này')}"></div>
                 </th:block>
             </div>
 
@@ -129,7 +210,7 @@
                         </thead>
                         <tbody>
                         <tr th:each="kh : ${hoSo.keHoachs}" th:with="tienDo=${kh.layTienDo()}">
-                            <td class="fw-medium" th:text="${kh.maKeHoach}">KH0001</td>
+                            <td class="fw-medium"><a th:href="@{/ke-hoach/{ma}(ma=${kh.maKeHoach})}" th:text="${kh.maKeHoach}">KH0001</a></td>
                             <td th:text="${#temporals.format(kh.ngayLap, 'dd/MM/yyyy')}">12/12/2026</td>
                             <td th:text="${kh.bacSi.hoTen}">Bác sĩ</td>
                             <td class="text-end" th:text="${@ui.tien(kh.chiPhiDuKien)}">4.500.000 ₫</td>

@@ -2,8 +2,14 @@ package com.nhom8.nhakhoa.service;
 
 import com.nhom8.nhakhoa.dto.BenhNhanForm;
 import com.nhom8.nhakhoa.dto.HoSoBenhNhan;
+import com.nhom8.nhakhoa.dto.HoSoBenhNhan.SuKien;
 import com.nhom8.nhakhoa.entity.BenhNhan;
+import com.nhom8.nhakhoa.entity.DichVuThucHien;
+import com.nhom8.nhakhoa.entity.GiaiDoanDieuTri;
+import com.nhom8.nhakhoa.entity.KeHoachDieuTri;
+import com.nhom8.nhakhoa.entity.LanKham;
 import com.nhom8.nhakhoa.repository.BenhNhanRepository;
+import com.nhom8.nhakhoa.repository.DichVuThucHienRepository;
 import com.nhom8.nhakhoa.repository.HoaDonRepository;
 import com.nhom8.nhakhoa.repository.KeHoachDieuTriRepository;
 import com.nhom8.nhakhoa.repository.LanKhamRepository;
@@ -14,6 +20,12 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.stream.Collectors;
 
 /** Quản lý bệnh nhân (UC02 - UC04) và hồ sơ bệnh nhân. */
 @Service
@@ -26,6 +38,7 @@ public class BenhNhanService {
     private final LanKhamRepository lanKhamRepo;
     private final KeHoachDieuTriRepository keHoachRepo;
     private final HoaDonRepository hoaDonRepo;
+    private final DichVuThucHienRepository dichVuThucHienRepo;
     private final MaSinhService maSinh;
 
     /** UC04: tìm theo mã, họ tên, số điện thoại hoặc CCCD. */
@@ -40,15 +53,60 @@ public class BenhNhanService {
         return benhNhanRepo.findById(ma).orElseThrow(() -> new KhongTimThayException("Không tìm thấy bệnh nhân " + ma));
     }
 
-    /** Hồ sơ đầy đủ cho trang chi tiết bệnh nhân. */
+    /** Hồ sơ đầy đủ cho trang chi tiết bệnh nhân, tiến trình điều trị không lọc thời gian. */
     @Transactional(readOnly = true)
     public HoSoBenhNhan hoSo(String ma) {
+        return hoSo(ma, null, null);
+    }
+
+    /** Hồ sơ đầy đủ; tiến trình điều trị (UC07) chỉ lấy các mốc trong khoảng [tuNgay, denNgay] nếu có. */
+    @Transactional(readOnly = true)
+    public HoSoBenhNhan hoSo(String ma, LocalDate tuNgay, LocalDate denNgay) {
         BenhNhan bn = lay(ma);
+        List<LanKham> lanKhams = lanKhamRepo.cuaBenhNhan(ma);
+        List<KeHoachDieuTri> keHoachs = keHoachRepo.cuaBenhNhan(ma);
+        List<DichVuThucHien> dichVus = dichVuThucHienRepo.cuaBenhNhan(ma);
+        List<DichVuThucHien> chanDoans = dichVus.stream().filter(d -> d.getLanKham() != null).toList();
         return new HoSoBenhNhan(bn,
                 lichHenRepo.cuaBenhNhan(ma),
-                lanKhamRepo.cuaBenhNhan(ma),
-                keHoachRepo.cuaBenhNhan(ma),
-                hoaDonRepo.cuaBenhNhan(ma));
+                lanKhams,
+                keHoachs,
+                hoaDonRepo.cuaBenhNhan(ma),
+                chanDoans,
+                tienTrinh(lanKhams, keHoachs, dichVus, tuNgay, denNgay));
+    }
+
+    /** UC07: gộp lần khám, kế hoạch, dịch vụ đã thực hiện thành dòng thời gian, mới nhất trước. */
+    private static List<SuKien> tienTrinh(List<LanKham> lanKhams, List<KeHoachDieuTri> keHoachs, List<DichVuThucHien> dichVus,
+                                          LocalDate tuNgay, LocalDate denNgay) {
+        List<SuKien> ds = new ArrayList<>();
+        for (LanKham lk : lanKhams) {
+            ds.add(new SuKien(lk.getThoiGianKham(), "kham",
+                    "Khám bệnh · BS. " + lk.getBacSi().getHoTen(),
+                    lk.getChanDoan() != null ? "Chẩn đoán: " + lk.getChanDoan()
+                            : (lk.getLyDoKham() != null ? "Lý do: " + lk.getLyDoKham() : null),
+                    "/kham/" + lk.getMaLanKham()));
+        }
+        for (KeHoachDieuTri kh : keHoachs) {
+            String cacGiaiDoan = kh.getGiaiDoans().stream().map(GiaiDoanDieuTri::getTenGiaiDoan).collect(Collectors.joining(" → "));
+            ds.add(new SuKien(kh.getNgayLap().atStartOfDay(), "ke-hoach",
+                    "Lập kế hoạch điều trị " + kh.getMaKeHoach() + " · " + kh.getGiaiDoans().size() + " giai đoạn",
+                    cacGiaiDoan, "/ke-hoach/" + kh.getMaKeHoach()));
+        }
+        for (DichVuThucHien d : dichVus) {
+            String ten = d.getDichVu().getTenDichVu() + (d.getViTriRang() != null ? " · răng " + d.getViTriRang() : "");
+            boolean chanDoan = d.getLanKham() != null;
+            String nguon = chanDoan ? "Chẩn đoán trong lần khám " + d.getLanKham().getMaLanKham()
+                    : "Giai đoạn: " + d.getGiaiDoan().getTenGiaiDoan();
+            ds.add(new SuKien(d.getThoiGianThucHien(), chanDoan ? "chan-doan" : "dich-vu", ten,
+                    nguon + (d.getKetQua() != null ? ". Kết quả: " + d.getKetQua() : ""),
+                    chanDoan ? "/kham/" + d.getLanKham().getMaLanKham() : "/ke-hoach/" + d.getGiaiDoan().getKeHoach().getMaKeHoach()));
+        }
+        return ds.stream()
+                .filter(sk -> tuNgay == null || !sk.thoiGian().toLocalDate().isBefore(tuNgay))
+                .filter(sk -> denNgay == null || !sk.thoiGian().toLocalDate().isAfter(denNgay))
+                .sorted(Comparator.comparing(SuKien::thoiGian).reversed())
+                .toList();
     }
 
     /**

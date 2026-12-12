@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/layout :: layout('Lịch hẹn', ~{::main})}" lang="vi">
+<body>
+<main>
+    <!-- Lối tắt -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <ul class="nav nav-pills nk-pills">
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/lich-hen(tuNgay=${homNay})}"
+                   th:classappend="${trangThai == null and tuNgay == homNay and denNgay == null and tuKhoa == null} ? 'active'">Từ hôm nay</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/lich-hen(tuNgay=${homNay}, denNgay=${homNay})}"
+                   th:classappend="${trangThai == null and tuNgay == homNay and denNgay == homNay} ? 'active'">Hôm nay</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link d-flex align-items-center gap-2" th:href="@{/lich-hen(trangThai='CHO_XAC_NHAN')}"
+                   th:classappend="${trangThai != null and trangThai.name() == 'CHO_XAC_NHAN' and tuNgay == null} ? 'active'">
+                    Chờ xác nhận
+                    <span th:if="${soChoXacNhan > 0}" class="badge rounded-pill text-bg-warning" th:text="${soChoXacNhan}">3</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/lich-hen(tuKhoa='')}"
+                   th:classappend="${trangThai == null and tuNgay == null and denNgay == null and #strings.isEmpty(tuKhoa) and #strings.isEmpty(bacSi)} ? 'active'">Tất cả</a>
+            </li>
+        </ul>
+        <a sec:authorize="hasRole('NHAN_VIEN')" class="btn btn-primary" th:href="@{/lich-hen/tao}">
+            <i class="bi bi-calendar-plus me-1"></i>Tạo lịch hẹn
+        </a>
+    </div>
+
+    <!-- UC13: tiêu chí tra cứu -->
+    <form class="card card-body mb-3 py-3" method="get" th:action="@{/lich-hen}">
+        <div class="row g-2 align-items-end">
+            <div class="col-lg-3 col-md-6">
+                <label class="form-label small text-secondary mb-1" for="tuKhoa">Bệnh nhân / người hẹn</label>
+                <input type="search" class="form-control" id="tuKhoa" name="tuKhoa" th:value="${tuKhoa}"
+                       placeholder="Tên, mã, số điện thoại">
+            </div>
+            <div class="col-lg-2 col-md-6">
+                <label class="form-label small text-secondary mb-1" for="bacSi">Bác sĩ</label>
+                <select class="form-select" id="bacSi" name="bacSi">
+                    <option value="">Tất cả bác sĩ</option>
+                    <option th:each="bs : ${cacBacSi}" th:value="${bs.maTaiKhoan}" th:text="${bs.hoTen}"
+                            th:selected="${bs.maTaiKhoan == bacSi}">Bác sĩ</option>
+                </select>
+            </div>
+            <div class="col-lg-2 col-md-4">
+                <label class="form-label small text-secondary mb-1" for="trangThai">Trạng thái</label>
+                <select class="form-select" id="trangThai" name="trangThai">
+                    <option value="">Tất cả</option>
+                    <option th:each="t : ${cacTrangThai}" th:value="${t.name()}" th:text="${t.nhan}"
+                            th:selected="${t == trangThai}">Trạng thái</option>
+                </select>
+            </div>
+            <div class="col-lg-2 col-md-4 col-6">
+                <label class="form-label small text-secondary mb-1" for="tuNgay">Từ ngày</label>
+                <input type="date" class="form-control" id="tuNgay" name="tuNgay" th:value="${tuNgay}">
+            </div>
+            <div class="col-lg-2 col-md-4 col-6">
+                <label class="form-label small text-secondary mb-1" for="denNgay">Đến ngày</label>
+                <input type="date" class="form-control" id="denNgay" name="denNgay" th:value="${denNgay}">
+            </div>
+            <div class="col-lg-1 d-grid">
+                <button class="btn btn-outline-secondary" type="submit" title="Tìm kiếm"><i class="bi bi-search"></i></button>
+            </div>
+        </div>
+    </form>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                <tr>
+                    <th>Thời gian</th>
+                    <th>Người hẹn</th>
+                    <th>Bác sĩ</th>
+                    <th class="d-none d-lg-table-cell">Lý do khám</th>
+                    <th>Trạng thái</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="lh : ${trang.content}" th:classappend="${lh.daHuy()} ? 'nk-mo'">
+                    <td class="text-nowrap">
+                        <div class="fw-semibold" th:text="${#temporals.format(lh.ngayGioHen, 'HH:mm')}">08:30</div>
+                        <div class="small text-secondary"
+                             th:text="|${@ui.thu(lh.ngayGioHen.toLocalDate())}, ${#temporals.format(lh.ngayGioHen, 'dd/MM/yyyy')}|">T2, 14/12/2026</div>
+                    </td>
+                    <td>
+                        <a class="fw-semibold text-decoration-none text-body" th:href="@{/lich-hen/{ma}(ma=${lh.maLichHen})}"
+                           th:text="${lh.tenHienThi()}">Họ tên</a>
+                        <div class="small text-secondary d-flex flex-wrap gap-2 align-items-center">
+                            <span th:text="${lh.soDienThoaiLienHe}">0912000001</span>
+                            <span th:if="${lh.benhNhan != null}" th:text="${lh.benhNhan.maBenhNhan}">BN0001</span>
+                            <span th:if="${lh.benhNhan == null}" class="badge badge-soft-secondary">Chưa có hồ sơ</span>
+                            <span th:if="${lh.nguon.name() == 'TRUC_TUYEN'}" class="badge badge-soft-info" title="Đặt lịch trực tuyến">
+                                <i class="bi bi-globe2 me-1"></i>Trực tuyến
+                            </span>
+                        </div>
+                    </td>
+                    <td>
+                        <span th:if="${lh.bacSi != null}" th:text="${lh.bacSi.hoTen}">Bác sĩ</span>
+                        <span th:unless="${lh.bacSi != null}" class="text-secondary fst-italic">Chưa chọn</span>
+                    </td>
+                    <td class="d-none d-lg-table-cell text-secondary nk-cat" th:text="${lh.lyDoKham} ?: '—'">Lý do</td>
+                    <td><span th:replace="~{fragments/ui :: badge(${lh.trangThai})}"></span></td>
+                    <td class="text-end text-nowrap">
+                        <form sec:authorize="hasRole('NHAN_VIEN')" th:if="${lh.choXacNhan() and lh.bacSi != null}" class="d-inline"
+                              method="post" th:action="@{/lich-hen/{ma}/xac-nhan(ma=${lh.maLichHen})}"
+                              th:attr="data-confirm=|Xác nhận lịch hẹn của ${lh.tenHienThi()} lúc ${#temporals.format(lh.ngayGioHen, 'HH:mm dd/MM/yyyy')}?|"
+                              data-confirm-title="Xác nhận lịch hẹn" data-confirm-button="Xác nhận">
+                            <button class="btn btn-sm btn-outline-primary" type="submit" title="Xác nhận">
+                                <i class="bi bi-check2"></i><span class="d-none d-xl-inline ms-1">Xác nhận</span>
+                            </button>
+                        </form>
+                        <a class="btn btn-sm btn-light" th:href="@{/lich-hen/{ma}(ma=${lh.maLichHen})}" title="Chi tiết">
+                            <i class="bi bi-eye"></i><span class="d-none d-xl-inline ms-1">Chi tiết</span>
+                        </a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <th:block th:if="${trang.empty}">
+            <div th:replace="~{fragments/ui :: trong('bi-calendar-x', 'Không có lịch hẹn phù hợp')}"></div>
+        </th:block>
+        <div th:replace="~{fragments/ui :: phanTrang(${trang})}"></div>
+    </div>
+</main>
+</body>
+</html>

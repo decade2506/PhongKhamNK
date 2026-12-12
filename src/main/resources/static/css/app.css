@@ -456,3 +456,38 @@ body {
     text-align: center;
 }
 .nk-error .ma { font-size: 4.5rem; font-weight: 800; color: var(--nk-primary); line-height: 1; }
+
+/* ===== Lịch hẹn ===== */
+.nk-pills .nav-link { color: var(--nk-muted); font-weight: 500; padding: .4rem .9rem; }
+.nk-pills .nav-link.active { background: var(--nk-primary-soft); color: var(--nk-primary-dark); font-weight: 600; }
+tr.nk-mo > td { opacity: .55; }
+.nk-cat { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Chọn bệnh nhân trong form lịch hẹn */
+.nk-chon { border: 1px solid var(--nk-border); border-radius: .6rem; padding: .6rem .75rem; background: var(--nk-primary-soft); }
+.nk-goi-y { position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 4px); max-height: 300px; overflow-y: auto; box-shadow: 0 8px 24px rgba(15, 23, 42, .12); }
+
+/* Khung giờ (UC12) */
+.nk-khung-gio { min-height: 80px; }
+.nk-slot { min-width: 76px; font-variant-numeric: tabular-nums; font-weight: 500; }
+.btn-check:disabled + .nk-slot { text-decoration: line-through; color: #94a3b8; background: #f1f5f9; border-color: #f1f5f9; opacity: 1; }
+.nk-o { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: .35rem; vertical-align: -1px; }
+.nk-o-trong { border: 1px solid var(--nk-primary); }
+.nk-o-ban { background: #e2e8f0; }
+
+/* Ô ngày lớn trên trang chi tiết lịch hẹn */
+.nk-ngay-to { width: 88px; border-radius: .75rem; overflow: hidden; border: 1px solid var(--nk-border); flex-shrink: 0; }
+.nk-ngay-to .thang { background: var(--nk-primary); color: #fff; font-size: .75rem; font-weight: 600; padding: .2rem 0; }
+.nk-ngay-to .ngay { font-size: 2rem; font-weight: 800; line-height: 1.2; padding-top: .2rem; }
+.nk-ngay-to .thu { font-size: .75rem; color: var(--nk-muted); padding-bottom: .35rem; }
+
+/* ===== Trang công khai: đặt lịch trực tuyến (UC09) ===== */
+.nk-cong-khai { background: linear-gradient(180deg, var(--nk-primary-soft) 0, var(--nk-bg) 320px); min-height: 100vh; }
+.nk-cong-khai-header { padding: 1rem 0; }
+.nk-cong-khai-body { padding-top: 1.5rem; padding-bottom: 3rem; }
+.nk-cong-khai .card { border: 0; box-shadow: 0 10px 30px rgba(15, 23, 42, .06); border-radius: 1rem; }
+.nk-thanh-cong-icon { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--nk-primary-soft); color: var(--nk-primary); font-size: 2rem; }
+.nk-tom-tat { max-width: 360px; border: 1px solid var(--nk-border); border-radius: .75rem; }
+.nk-tom-tat > div { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .65rem 1rem; }
+.nk-tom-tat > div + div { border-top: 1px solid var(--nk-border); }
+.nk-tom-tat span:first-child { color: var(--nk-muted); font-size: .875rem; }

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head th:replace="~{fragments/head :: head('Đặt lịch khám')}"></head>
+<body class="nk-cong-khai">
+<!-- UC09: biểu mẫu đặt lịch trực tuyến, không cần đăng nhập -->
+<header class="nk-cong-khai-header">
+    <div class="container d-flex align-items-center gap-2">
+        <span class="nk-brand-logo"><img th:src="@{/img/logo.svg}" alt=""></span>
+        <span class="fw-bold">Phòng khám Nha khoa</span>
+    </div>
+</header>
+
+<div class="container nk-cong-khai-body">
+    <div class="row justify-content-center">
+        <div class="col-lg-7 col-md-9">
+            <div class="mb-4">
+                <h1 class="h3 fw-bold mb-1">Đặt lịch khám</h1>
+                <p class="text-secondary mb-0">
+                    Gửi yêu cầu đặt lịch, phòng khám sẽ gọi lại để xác nhận. Lịch hẹn chỉ chính thức sau khi được xác nhận.
+                </p>
+            </div>
+
+            <form class="card" method="post" th:action="@{/dat-lich}" th:object="${form}" novalidate>
+                <div class="card-body p-4">
+                    <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger py-2">
+                        <div th:each="e : ${#fields.globalErrors()}" th:text="${e}">Lỗi</div>
+                    </div>
+                    <div th:if="${#fields.hasErrors('*')}" class="alert alert-danger py-2 small">
+                        Thông tin chưa hợp lệ, vui lòng kiểm tra lại các ô được đánh dấu.
+                    </div>
+
+                    <h2 class="h6 fw-bold text-secondary mb-3">Thông tin liên hệ</h2>
+                    <div class="row g-3 mb-4">
+                        <div class="col-sm-6">
+                            <label for="hoTen" class="form-label"><span class="bat-buoc">Họ tên</span></label>
+                            <input type="text" class="form-control form-control-lg" th:field="*{hoTen}" th:errorclass="is-invalid"
+                                   autocomplete="name">
+                            <div class="invalid-feedback" th:errors="*{hoTen}">Lỗi</div>
+                        </div>
+                        <div class="col-sm-6">
+                            <label for="soDienThoai" class="form-label"><span class="bat-buoc">Số điện thoại</span></label>
+                            <input type="tel" class="form-control form-control-lg" th:field="*{soDienThoai}" th:errorclass="is-invalid"
+                                   inputmode="numeric" autocomplete="tel" placeholder="0912345678">
+                            <div class="invalid-feedback" th:errors="*{soDienThoai}">Lỗi</div>
+                        </div>
+                    </div>
+
+                    <h2 class="h6 fw-bold text-secondary mb-3">Thời gian mong muốn</h2>
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-6">
+                            <label for="ngay" class="form-label"><span class="bat-buoc">Ngày khám</span></label>
+                            <input type="date" class="form-control form-control-lg" th:field="*{ngay}" th:errorclass="is-invalid"
+                                   th:attr="min=${ngayToiThieu}, max=${ngayToiDa}">
+                            <div class="invalid-feedback" th:errors="*{ngay}">Lỗi</div>
+                        </div>
+                        <div class="col-sm-6">
+                            <label for="gio" class="form-label"><span class="bat-buoc">Giờ khám</span></label>
+                            <select class="form-select form-select-lg" th:field="*{gio}" th:errorclass="is-invalid">
+                                <option value="">Chọn giờ</option>
+                                <optgroup label="Buổi sáng">
+                                    <option th:each="g : ${cacGio}" th:if="${g.hour < 12}"
+                                            th:value="${#temporals.format(g, 'HH:mm')}" th:text="${#temporals.format(g, 'HH:mm')}">08:00</option>
+                                </optgroup>
+                                <optgroup label="Buổi chiều">
+                                    <option th:each="g : ${cacGio}" th:if="${g.hour >= 12}"
+                                            th:value="${#temporals.format(g, 'HH:mm')}" th:text="${#temporals.format(g, 'HH:mm')}">13:30</option>
+                                </optgroup>
+                            </select>
+                            <div class="invalid-feedback" th:errors="*{gio}">Lỗi</div>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label for="maBacSi" class="form-label">Bác sĩ mong muốn</label>
+                        <select class="form-select form-select-lg" th:field="*{maBacSi}" th:errorclass="is-invalid">
+                            <option value="">Không chọn, phòng khám sắp xếp</option>
+                            <option th:each="bs : ${cacBacSi}" th:value="${bs.maTaiKhoan}"
+                                    th:text="|BS. ${bs.hoTen} · ${bs.chuyenMon}|">Bác sĩ</option>
+                        </select>
+                        <div class="invalid-feedback" th:errors="*{maBacSi}">Lỗi</div>
+                    </div>
+
+                    <label for="lyDoKham" class="form-label">Lý do khám</label>
+                    <textarea class="form-control" th:field="*{lyDoKham}" th:errorclass="is-invalid" rows="3"
+                              placeholder="Ví dụ: đau răng hàm, muốn cạo vôi răng, tư vấn niềng răng..."></textarea>
+                    <div class="invalid-feedback" th:errors="*{lyDoKham}">Lỗi</div>
+                </div>
+                <div class="card-footer bg-transparent p-4 pt-0 border-0">
+                    <button type="submit" class="btn btn-primary btn-lg w-100 fw-semibold">
+                        <i class="bi bi-send me-1"></i>Gửi yêu cầu
+                    </button>
+                </div>
+            </form>
+
+            <p class="text-center text-secondary small mt-4">
+                Cần hỗ trợ gấp? Gọi phòng khám trong giờ làm việc: 8:00 – 12:00 và 13:30 – 17:30.
+            </p>
+        </div>
+    </div>
+</div>
+</body>
+</html>

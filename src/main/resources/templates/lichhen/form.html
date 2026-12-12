@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(${lichHen == null} ? 'Tạo lịch hẹn' : 'Cập nhật lịch hẹn', ~{::main})}" lang="vi">
+<body>
+<main th:with="laSua=${lichHen != null}">
+    <a th:href="${laSua} ? @{/lich-hen/{ma}(ma=${lichHen.maLichHen})} : @{/lich-hen}"
+       class="text-decoration-none small d-inline-flex align-items-center gap-1 mb-3">
+        <i class="bi bi-arrow-left"></i>
+        <span th:text="${laSua} ? 'Chi tiết lịch hẹn' : 'Danh sách lịch hẹn'">Danh sách lịch hẹn</span>
+    </a>
+
+    <form method="post" th:object="${form}" novalidate id="formLichHen"
+          th:action="${laSua} ? @{/lich-hen/{ma}/sua(ma=${lichHen.maLichHen})} : @{/lich-hen/tao}">
+
+        <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger py-2">
+            <div th:each="e : ${#fields.globalErrors()}" th:text="${e}">Lỗi</div>
+        </div>
+
+        <div class="row g-3">
+            <!-- Cột trái: người hẹn + thông tin thêm -->
+            <div class="col-xl-5">
+                <div class="card mb-3">
+                    <div class="card-header">Người hẹn</div>
+                    <div class="card-body">
+                        <div class="btn-group w-100 mb-3" role="group" aria-label="Loại người hẹn">
+                            <input type="radio" class="btn-check" th:field="*{coHoSo}" value="true" id="coHoSo1" autocomplete="off">
+                            <label class="btn btn-outline-primary" for="coHoSo1"><i class="bi bi-person-check me-1"></i>Đã có hồ sơ</label>
+                            <input type="radio" class="btn-check" th:field="*{coHoSo}" value="false" id="coHoSo2" autocomplete="off">
+                            <label class="btn btn-outline-primary" for="coHoSo2"><i class="bi bi-person-plus me-1"></i>Chưa có hồ sơ</label>
+                        </div>
+
+                        <!-- Bệnh nhân đã có hồ sơ -->
+                        <div id="khoiCoHoSo" th:classappend="*{coHoSo} ? '' : 'd-none'">
+                            <input type="hidden" th:field="*{maBenhNhan}">
+
+                            <div id="benhNhanDaChon" class="nk-chon d-flex align-items-center gap-3"
+                                 th:classappend="${benhNhanChon == null} ? 'd-none'">
+                                <span class="nk-avatar" data-role="avatar" th:text="${benhNhanChon != null} ? ${@ui.chuCaiDau(benhNhanChon.hoTen)} : ''">A</span>
+                                <div class="flex-grow-1">
+                                    <div class="fw-semibold" data-role="ten" th:text="${benhNhanChon?.hoTen}">Họ tên</div>
+                                    <div class="small text-secondary" data-role="phu"
+                                         th:text="${benhNhanChon != null} ? |${benhNhanChon.maBenhNhan} · ${benhNhanChon.soDienThoai}| : ''">BN0001 · 0912000001</div>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-light border" id="doiBenhNhan">Đổi</button>
+                            </div>
+
+                            <div id="timBenhNhan" class="position-relative" th:classappend="${benhNhanChon != null} ? 'd-none'">
+                                <div class="nk-search w-100">
+                                    <i class="bi bi-search"></i>
+                                    <input type="search" class="form-control" id="oTimBenhNhan" autocomplete="off"
+                                           th:classappend="${#fields.hasErrors('maBenhNhan')} ? 'is-invalid'"
+                                           th:attr="data-url=@{/lich-hen/tim-benh-nhan}"
+                                           placeholder="Gõ tên, mã hoặc số điện thoại bệnh nhân">
+                                </div>
+                                <div class="list-group nk-goi-y d-none" id="ketQuaTim"></div>
+                            </div>
+                            <div th:replace="~{fragments/ui :: loiTruong('maBenhNhan')}"></div>
+                        </div>
+
+                        <!-- Chưa có hồ sơ: chỉ cần họ tên + số điện thoại liên hệ -->
+                        <div id="khoiKhongHoSo" th:classappend="*{coHoSo} ? 'd-none'">
+                            <div class="mb-3">
+                                <label for="hoTenLienHe" class="form-label"><span class="bat-buoc">Họ tên</span></label>
+                                <input type="text" class="form-control" th:field="*{hoTenLienHe}" th:errorclass="is-invalid">
+                                <div class="invalid-feedback" th:errors="*{hoTenLienHe}">Lỗi</div>
+                            </div>
+                            <div>
+                                <label for="soDienThoaiLienHe" class="form-label"><span class="bat-buoc">Số điện thoại liên hệ</span></label>
+                                <input type="tel" class="form-control" th:field="*{soDienThoaiLienHe}" th:errorclass="is-invalid" inputmode="numeric">
+                                <div class="invalid-feedback" th:errors="*{soDienThoaiLienHe}">Lỗi</div>
+                                <div class="form-text">Nếu số này đã có hồ sơ, lịch hẹn sẽ tự gắn với bệnh nhân đó.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">Thông tin thêm</div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label for="lyDoKham" class="form-label">Lý do khám</label>
+                            <input type="text" class="form-control" th:field="*{lyDoKham}" th:errorclass="is-invalid"
+                                   placeholder="Đau răng, cạo vôi, tư vấn niềng răng...">
+                            <div class="invalid-feedback" th:errors="*{lyDoKham}">Lỗi</div>
+                        </div>
+                        <div>
+                            <label for="ghiChu" class="form-label">Ghi chú</label>
+                            <textarea class="form-control" th:field="*{ghiChu}" th:errorclass="is-invalid" rows="2"></textarea>
+                            <div class="invalid-feedback" th:errors="*{ghiChu}">Lỗi</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cột phải: bác sĩ, ngày, khung giờ (UC12) -->
+            <div class="col-xl-7">
+                <div class="card h-100">
+                    <div class="card-header">Bác sĩ và thời gian</div>
+                    <div class="card-body">
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-7">
+                                <label for="maBacSi" class="form-label"><span class="bat-buoc">Bác sĩ</span></label>
+                                <select class="form-select" th:field="*{maBacSi}" th:errorclass="is-invalid">
+                                    <option value="">Chọn bác sĩ</option>
+                                    <option th:each="bs : ${cacBacSi}" th:value="${bs.maTaiKhoan}"
+                                            th:text="|${bs.hoTen} · ${bs.chuyenMon}|">Bác sĩ</option>
+                                </select>
+                                <div class="invalid-feedback" th:errors="*{maBacSi}">Lỗi</div>
+                            </div>
+                            <div class="col-md-5">
+                                <label for="ngay" class="form-label"><span class="bat-buoc">Ngày khám</span></label>
+                                <input type="date" class="form-control" th:field="*{ngay}" th:errorclass="is-invalid"
+                                       th:attr="min=${#temporals.format(#temporals.createToday(), 'yyyy-MM-dd')}">
+                                <div class="invalid-feedback" th:errors="*{ngay}">Lỗi</div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <label class="form-label mb-0"><span class="bat-buoc">Khung giờ</span></label>
+                            <div class="nk-chu-thich small text-secondary d-flex gap-3">
+                                <span><i class="nk-o nk-o-trong"></i>Còn trống</span>
+                                <span><i class="nk-o nk-o-ban"></i>Đã có hẹn / đã qua</span>
+                            </div>
+                        </div>
+                        <div id="khungGio" class="nk-khung-gio"
+                             th:attr="data-url=@{/lich-hen/khung-gio}, data-gio=${form.gio != null} ? ${#temporals.format(form.gio, 'HH:mm')} : '',
+                                      data-bo-qua=${laSua} ? ${lichHen.maLichHen} : '', data-lich-lam-viec=@{/lich-lam-viec}">
+                            <div class="text-secondary small py-3">Chọn bác sĩ và ngày để xem khung giờ trống.</div>
+                        </div>
+                        <div th:replace="~{fragments/ui :: loiTruong('gio')}"></div>
+                        <div class="form-text">Mỗi lịch hẹn kéo dài 30 phút, nằm trong ca làm việc của bác sĩ.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-3">
+            <a th:href="${laSua} ? @{/lich-hen/{ma}(ma=${lichHen.maLichHen})} : @{/lich-hen}" class="btn btn-light">Hủy</a>
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-check-lg me-1"></i><span th:text="${laSua} ? 'Lưu thay đổi' : 'Lưu lịch hẹn'">Lưu</span>
+            </button>
+        </div>
+    </form>
+    <script th:src="@{/js/lich-hen.js}" defer></script>
+</main>
+</body>
+</html>

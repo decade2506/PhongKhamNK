@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head th:replace="~{fragments/head :: head('Đã gửi yêu cầu')}"></head>
+<body class="nk-cong-khai">
+<header class="nk-cong-khai-header">
+    <div class="container d-flex align-items-center gap-2">
+        <span class="nk-brand-logo"><img th:src="@{/img/logo.svg}" alt=""></span>
+        <span class="fw-bold">Phòng khám Nha khoa</span>
+    </div>
+</header>
+
+<div class="container nk-cong-khai-body">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+            <div class="card text-center">
+                <div class="card-body p-4 p-md-5">
+                    <div class="nk-thanh-cong-icon mx-auto mb-3"><i class="bi bi-check-lg"></i></div>
+                    <h1 class="h4 fw-bold">Đã gửi yêu cầu đặt lịch</h1>
+                    <p class="text-secondary">
+                        Cảm ơn <strong th:text="${hoTen}">bạn</strong>. Phòng khám sẽ gọi tới số
+                        <strong th:text="${soDienThoai}">0912345678</strong> để xác nhận lịch hẹn.
+                    </p>
+                    <div class="nk-tom-tat text-start mx-auto my-4">
+                        <div><span>Mã yêu cầu</span><strong th:text="${maLichHen}">LH0009</strong></div>
+                        <div><span>Thời gian mong muốn</span>
+                            <strong th:text="${#temporals.format(ngayGioHen, 'HH:mm, dd/MM/yyyy')}">09:00, 14/12/2026</strong></div>
+                        <div><span>Trạng thái</span><span class="badge badge-soft-warning">Chờ xác nhận</span></div>
+                    </div>
+                    <a th:href="@{/dat-lich}" class="btn btn-light border">Gửi yêu cầu khác</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

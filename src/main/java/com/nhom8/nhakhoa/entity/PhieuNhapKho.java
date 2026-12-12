@@ -1,5 +1,6 @@
 package com.nhom8.nhakhoa.entity;
 
+import com.nhom8.nhakhoa.entity.enums.CoNhan;
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
@@ -50,7 +51,7 @@ public class PhieuNhapKho extends PhieuKho {
         return LOAI;
     }
 
-    public enum TinhTrangHan {
+    public enum TinhTrangHan implements CoNhan {
         CON_HAN("Còn hạn"),
         SAP_HET_HAN("Sắp hết hạn"),
         DA_HET_HAN("Đã hết hạn"),
@@ -62,6 +63,7 @@ public class PhieuNhapKho extends PhieuKho {
             this.nhan = nhan;
         }
 
+        @Override
         public String getNhan() {
             return nhan;
         }

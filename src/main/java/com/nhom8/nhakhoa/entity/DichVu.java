@@ -45,11 +45,18 @@ public class DichVu {
 
     // ----- Nghiệp vụ (UC22) -----
 
+    /** Ngưng: không chọn được khi lập kế hoạch mới, dịch vụ đã thực hiện vẫn lập hóa đơn bình thường. */
     public void ngung() {
+        if (!dangHoatDong()) {
+            throw new IllegalStateException("Dịch vụ đã ngưng trước đó");
+        }
         this.trangThai = TrangThaiDichVu.NGUNG;
     }
 
     public void kichHoat() {
+        if (dangHoatDong()) {
+            throw new IllegalStateException("Dịch vụ đang hoạt động");
+        }
         this.trangThai = TrangThaiDichVu.DANG_HOAT_DONG;
     }
 

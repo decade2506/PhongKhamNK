@@ -107,8 +107,14 @@ public class KeHoachService {
             if (g.getTenGiaiDoan() == null || g.getTenGiaiDoan().isBlank()) {
                 throw new NghiepVuException("Vui lòng nhập tên cho giai đoạn " + (i + 1));
             }
+            if (g.getMaDichVus() == null || g.getMaDichVus().isEmpty()) {
+                throw new NghiepVuException("Giai đoạn " + (i + 1) + " chưa chọn dịch vụ nào");
+            }
+            if (g.getThoiGianDuKien() != null && g.getThoiGianDuKien().isBefore(LocalDate.now())) {
+                throw new NghiepVuException("Thời gian dự kiến của giai đoạn " + (i + 1) + " không được trước hôm nay");
+            }
             GiaiDoanDieuTri gd = kh.themGiaiDoan(maSinh.sinhMa(LoaiMa.GIAI_DOAN, i), g.getTenGiaiDoan().trim(), g.getThoiGianDuKien());
-            for (String maDv : g.getMaDichVus()) {
+            for (String maDv : g.getMaDichVus().stream().distinct().toList()) {
                 DichVu dv = dichVuService.lay(maDv);
                 if (!dv.dangHoatDong()) {
                     throw new NghiepVuException("Dịch vụ " + dv.getTenDichVu() + " đã ngưng, không thể đưa vào kế hoạch");

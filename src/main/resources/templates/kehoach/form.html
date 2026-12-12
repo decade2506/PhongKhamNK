@@ -36,7 +36,8 @@
                                 <div class="col-md-4">
                                     <label class="form-label">Thời gian dự kiến</label>
                                     <input type="date" class="form-control"
-                                           th:name="|giaiDoans[${st.index}].thoiGianDuKien|" th:value="${g.thoiGianDuKien}">
+                                           th:name="|giaiDoans[${st.index}].thoiGianDuKien|" th:value="${g.thoiGianDuKien}"
+                                           th:min="${#temporals.createToday()}">
                                 </div>
                             </div>
                             <label class="form-label d-block">Dịch vụ dự kiến</label>
@@ -110,7 +111,8 @@
                     </div>
                     <div class="col-md-4">
                         <label class="form-label">Thời gian dự kiến</label>
-                        <input type="date" class="form-control" name="giaiDoans[__i__].thoiGianDuKien">
+                        <input type="date" class="form-control" name="giaiDoans[__i__].thoiGianDuKien"
+                               th:min="${#temporals.createToday()}">
                     </div>
                 </div>
                 <label class="form-label d-block">Dịch vụ dự kiến</label>

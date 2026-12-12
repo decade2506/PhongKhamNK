@@ -93,6 +93,23 @@ class KeHoachServiceTest {
     }
 
     @Test
+    void moiGiaiDoanPhaiCoDichVuVaNgayDuKienKhongOQuaKhu() {
+        assertThatThrownBy(() -> service.lapKeHoach(form("BN0002", giaiDoan("Tái khám")), BAC_SI))
+                .hasMessageContaining("Giai đoạn 1 chưa chọn dịch vụ");
+        KeHoachForm.GiaiDoan quaKhu = giaiDoan("Cạo vôi", "DV0004");
+        quaKhu.setThoiGianDuKien(LocalDate.now().minusDays(1));
+        assertThatThrownBy(() -> service.lapKeHoach(form("BN0002", quaKhu), BAC_SI))
+                .hasMessageContaining("không được trước hôm nay");
+    }
+
+    @Test
+    void dichVuGuiTrungChiTinhMotLan() {
+        KeHoachDieuTri kh = service.lapKeHoach(form("BN0002", giaiDoan("Cạo vôi", "DV0004", "DV0004")), BAC_SI);
+        assertThat(kh.getGiaiDoans().getFirst().getDichVus()).hasSize(1);
+        assertThat(kh.getChiPhiDuKien()).isEqualByComparingTo("300000");
+    }
+
+    @Test
     void hoanThanhMoiGiaiDoanThiKeHoachHoanThanh() {
         service.capNhatTrangThaiGiaiDoan("KH0001", "GD0002", TrangThaiGiaiDoan.HOAN_THANH, BAC_SI);
         assertThat(service.chiTiet("KH0001").keHoach().getTrangThai()).isEqualTo(TrangThaiKeHoach.DANG_DIEU_TRI);

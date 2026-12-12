@@ -81,7 +81,8 @@ class HoaDonControllerTest {
 
         mvc.perform(post("/hoa-don/HD0002/thanh-toan").with(csrf()).param("soTien", "abc"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("is-invalid")));
+                .andExpect(content().string(allOf(containsString("is-invalid"), containsString("Vui lòng nhập một số hợp lệ"))))
+                .andExpect(content().string(not(containsString("Failed to convert"))));
 
         mvc.perform(post("/hoa-don/HD0002/thanh-toan").with(csrf()).param("soTien", "600000"))
                 .andExpect(redirectedUrl("/hoa-don/HD0002"))

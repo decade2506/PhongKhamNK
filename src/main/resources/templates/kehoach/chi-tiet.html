@@ -87,13 +87,12 @@
             </div>
 
             <div class="card-footer bg-transparent d-flex flex-wrap gap-2 align-items-center py-3"
-                 th:if="${laBacSiPhuTrach or (gd.trangThai.name() != 'HOAN_THANH' and !#lists.isEmpty(gd.dichVus))}">
-                <!-- UC18: chỉ bác sĩ phụ trách -->
-                <form th:if="${laBacSiPhuTrach}" class="d-flex gap-2" method="post"
+                 th:if="${gd.trangThai.name() != 'HOAN_THANH' and (laBacSiPhuTrach or !#lists.isEmpty(gd.dichVus))}">
+                <!-- UC18: chỉ bác sĩ phụ trách, chỉ chuyển sang trạng thái kế tiếp (sơ đồ trạng thái 2.3.3) -->
+                <form th:if="${laBacSiPhuTrach and gd.trangThai.keTiep() != null}" class="d-flex gap-2" method="post"
                       th:action="@{/ke-hoach/{ma}/giai-doan/{gd}/trang-thai(ma=${kh.maKeHoach}, gd=${gd.maGiaiDoan})}">
                     <select class="form-select form-select-sm w-auto" name="trangThai" aria-label="Trạng thái mới">
-                        <option th:each="t : ${cacTrangThaiGiaiDoan}" th:value="${t.name()}" th:text="${t.nhan}"
-                                th:selected="${t == gd.trangThai}">Trạng thái</option>
+                        <option th:value="${gd.trangThai.keTiep().name()}" th:text="${gd.trangThai.keTiep().nhan}">Trạng thái</option>
                     </select>
                     <button class="btn btn-sm btn-outline-primary" type="submit">Cập nhật</button>
                 </form>

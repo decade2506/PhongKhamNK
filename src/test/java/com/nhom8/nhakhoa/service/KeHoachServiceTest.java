@@ -114,14 +114,37 @@ class KeHoachServiceTest {
         service.capNhatTrangThaiGiaiDoan("KH0001", "GD0002", TrangThaiGiaiDoan.HOAN_THANH, BAC_SI);
         assertThat(service.chiTiet("KH0001").keHoach().getTrangThai()).isEqualTo(TrangThaiKeHoach.DANG_DIEU_TRI);
 
+        service.capNhatTrangThaiGiaiDoan("KH0001", "GD0003", TrangThaiGiaiDoan.DANG_THUC_HIEN, BAC_SI);
         service.capNhatTrangThaiGiaiDoan("KH0001", "GD0003", TrangThaiGiaiDoan.HOAN_THANH, BAC_SI);
         KeHoachDieuTri kh = service.chiTiet("KH0001").keHoach();
         assertThat(kh.getTrangThai()).isEqualTo(TrangThaiKeHoach.HOAN_THANH);
         assertThat(kh.layTienDo()).isEqualTo(100);
+    }
 
-        // Mở lại một giai đoạn thì kế hoạch quay về đang điều trị
-        service.capNhatTrangThaiGiaiDoan("KH0001", "GD0003", TrangThaiGiaiDoan.DANG_THUC_HIEN, BAC_SI);
-        assertThat(service.chiTiet("KH0001").keHoach().getTrangThai()).isEqualTo(TrangThaiKeHoach.DANG_DIEU_TRI);
+    @Test
+    void chiChuyenSangTrangThaiKeTiep() {
+        // Nhảy cóc: Chưa bắt đầu -> Hoàn thành
+        assertThatThrownBy(() -> service.capNhatTrangThaiGiaiDoan("KH0001", "GD0003", TrangThaiGiaiDoan.HOAN_THANH, BAC_SI))
+                .isInstanceOf(NghiepVuException.class)
+                .hasMessageContaining("chỉ được chuyển sang Đang thực hiện");
+        // Lùi lại: Đang thực hiện -> Chưa bắt đầu
+        assertThatThrownBy(() -> service.capNhatTrangThaiGiaiDoan("KH0001", "GD0002", TrangThaiGiaiDoan.CHUA_BAT_DAU, BAC_SI))
+                .isInstanceOf(NghiepVuException.class)
+                .hasMessageContaining("chỉ được chuyển sang Hoàn thành");
+        // Đã hoàn thành thì không đổi nữa
+        assertThatThrownBy(() -> service.capNhatTrangThaiGiaiDoan("KH0001", "GD0001", TrangThaiGiaiDoan.DANG_THUC_HIEN, BAC_SI))
+                .isInstanceOf(NghiepVuException.class)
+                .hasMessageContaining("đã hoàn thành");
+        assertThat(service.chiTiet("KH0001").keHoach().getGiaiDoans())
+                .extracting(gd -> gd.getTrangThai())
+                .containsExactly(TrangThaiGiaiDoan.HOAN_THANH, TrangThaiGiaiDoan.DANG_THUC_HIEN, TrangThaiGiaiDoan.CHUA_BAT_DAU);
+    }
+
+    @Test
+    void trangThaiKeTiepTheoSoDo() {
+        assertThat(TrangThaiGiaiDoan.CHUA_BAT_DAU.keTiep()).isEqualTo(TrangThaiGiaiDoan.DANG_THUC_HIEN);
+        assertThat(TrangThaiGiaiDoan.DANG_THUC_HIEN.keTiep()).isEqualTo(TrangThaiGiaiDoan.HOAN_THANH);
+        assertThat(TrangThaiGiaiDoan.HOAN_THANH.keTiep()).isNull();
     }
 
     @Test

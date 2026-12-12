@@ -159,7 +159,6 @@ public class KeHoachController {
         model.addAttribute("giaiDoanLoi", giaiDoanLoi);
         model.addAttribute("laBacSi", nguoiDung.getVaiTro() == VaiTro.BAC_SI);
         model.addAttribute("laBacSiPhuTrach", ct.keHoach().getBacSi().getMaTaiKhoan().equals(nguoiDung.getMaTaiKhoan()));
-        model.addAttribute("cacTrangThaiGiaiDoan", TrangThaiGiaiDoan.values());
         return "kehoach/chi-tiet";
     }
 }

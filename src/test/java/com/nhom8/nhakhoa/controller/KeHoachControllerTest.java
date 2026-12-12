@@ -97,6 +97,22 @@ class KeHoachControllerTest {
     }
 
     @Test
+    @WithUserDetails("bacsi1")
+    void dropdownChiHienTrangThaiKeTiepVaBackendChanNhayCoc() throws Exception {
+        // GD0001 hoàn thành: không có form; GD0002 chỉ có Hoàn thành; GD0003 chỉ có Đang thực hiện
+        mvc.perform(get("/ke-hoach/KH0001")).andExpect(status().isOk())
+                .andExpect(content().string(not(containsString("/giai-doan/GD0001/trang-thai"))))
+                .andExpect(content().string(containsString("/giai-doan/GD0002/trang-thai")))
+                .andExpect(content().string(containsString("<option value=\"HOAN_THANH\">Hoàn thành</option>")))
+                .andExpect(content().string(containsString("<option value=\"DANG_THUC_HIEN\">Đang thực hiện</option>")))
+                .andExpect(content().string(not(containsString("<option value=\"CHUA_BAT_DAU\""))));
+
+        mvc.perform(post("/ke-hoach/KH0001/giai-doan/GD0003/trang-thai").with(csrf()).param("trangThai", "HOAN_THANH"))
+                .andExpect(redirectedUrl("/ke-hoach/KH0001#GD0003"))
+                .andExpect(flash().attribute("loi", containsString("chỉ được chuyển sang Đang thực hiện")));
+    }
+
+    @Test
     @WithUserDetails("bacsi2")
     void bacSiKhacKhongDoiDuocTrangThai() throws Exception {
         mvc.perform(post("/ke-hoach/KH0001/giai-doan/GD0003/trang-thai").with(csrf()).param("trangThai", "DANG_THUC_HIEN"))

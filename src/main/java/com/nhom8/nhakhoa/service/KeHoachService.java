@@ -128,7 +128,10 @@ public class KeHoachService {
 
     // ----- UC18: trạng thái giai đoạn -----
 
-    /** Bác sĩ phụ trách kế hoạch đổi trạng thái giai đoạn; mọi giai đoạn hoàn thành thì kế hoạch hoàn thành. */
+    /**
+     * Bác sĩ phụ trách kế hoạch chuyển giai đoạn sang trạng thái kế tiếp (Chưa bắt đầu → Đang thực hiện → Hoàn thành,
+     * sơ đồ 2.3.3); mọi giai đoạn hoàn thành thì kế hoạch hoàn thành.
+     */
     public GiaiDoanDieuTri capNhatTrangThaiGiaiDoan(String maKeHoach, String maGiaiDoan, TrangThaiGiaiDoan trangThaiMoi,
                                                    String maNguoiThucHien) {
         KeHoachDieuTri kh = chiTiet(maKeHoach).keHoach();
@@ -136,8 +139,13 @@ public class KeHoachService {
             throw new NghiepVuException("Chỉ bác sĩ phụ trách (" + kh.getBacSi().getHoTen() + ") mới cập nhật được trạng thái giai đoạn");
         }
         GiaiDoanDieuTri gd = layGiaiDoan(kh, maGiaiDoan);
-        if (trangThaiMoi == null || gd.getTrangThai() == trangThaiMoi) {
-            throw new NghiepVuException("Giai đoạn đang ở trạng thái " + gd.getTrangThai().getNhan());
+        TrangThaiGiaiDoan keTiep = gd.getTrangThai().keTiep();
+        if (keTiep == null) {
+            throw new NghiepVuException("Giai đoạn \"" + gd.getTenGiaiDoan() + "\" đã hoàn thành, không đổi được trạng thái");
+        }
+        if (trangThaiMoi != keTiep) {
+            throw new NghiepVuException("Giai đoạn đang ở trạng thái " + gd.getTrangThai().getNhan()
+                    + ", chỉ được chuyển sang " + keTiep.getNhan());
         }
         gd.capNhatTrangThai(trangThaiMoi);
         return gd;

@@ -16,6 +16,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -84,6 +85,14 @@ public class HoaDon {
 
     public BigDecimal tinhSoTienConLai() {
         return tongTien.subtract(tinhSoTienDaThanhToan());
+    }
+
+    /** Phần trăm tổng tiền đã thanh toán (0-100, làm tròn xuống); hóa đơn 0 đồng coi như đã trả đủ. */
+    public int tinhPhanTramDaThanhToan() {
+        if (tongTien.signum() == 0) {
+            return 100;
+        }
+        return tinhSoTienDaThanhToan().multiply(BigDecimal.valueOf(100)).divide(tongTien, 0, RoundingMode.DOWN).intValue();
     }
 
     /** Ghi nhận một đợt thanh toán; số tiền phải dương và không vượt số còn phải trả. */

@@ -58,6 +58,11 @@ public class GiaoDienHelper {
 
     /** Định dạng tiền: 1500000 → "1.500.000 ₫". */
     public String tien(BigDecimal soTien) {
+        return dinhDangTien(soTien);
+    }
+
+    /** Bản static để service dùng trong thông báo lỗi. */
+    public static String dinhDangTien(BigDecimal soTien) {
         if (soTien == null) {
             return "";
         }

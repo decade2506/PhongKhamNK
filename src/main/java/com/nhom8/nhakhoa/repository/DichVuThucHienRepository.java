@@ -36,4 +36,19 @@ public interface DichVuThucHienRepository extends JpaRepository<DichVuThucHien, 
             ORDER BY d.thoiGianThucHien DESC, d.maDichVuThucHien DESC
             """)
     List<DichVuThucHien> cuaBenhNhan(@Param("ma") String maBenhNhan);
+
+    /**
+     * UC23: dịch vụ đã thực hiện chưa nằm trong hóa đơn nào còn hiệu lực (hóa đơn đã hủy không tính, dịch vụ được lập lại).
+     * maBenhNhan null = của mọi bệnh nhân.
+     */
+    @Query("""
+            SELECT d FROM DichVuThucHien d JOIN FETCH d.dichVu JOIN FETCH d.bacSi
+            LEFT JOIN FETCH d.lanKham lk LEFT JOIN FETCH lk.benhNhan
+            LEFT JOIN FETCH d.giaiDoan gd LEFT JOIN FETCH gd.keHoach kh LEFT JOIN FETCH kh.benhNhan
+            WHERE (:ma IS NULL OR lk.benhNhan.maBenhNhan = :ma OR kh.benhNhan.maBenhNhan = :ma)
+              AND NOT EXISTS (SELECT c FROM ChiTietHoaDon c
+                              WHERE c.dichVuThucHien = d AND c.hoaDon.trangThai <> com.nhom8.nhakhoa.entity.enums.TrangThaiHoaDon.DA_HUY)
+            ORDER BY d.thoiGianThucHien, d.maDichVuThucHien
+            """)
+    List<DichVuThucHien> chuaLapHoaDon(@Param("ma") String maBenhNhan);
 }

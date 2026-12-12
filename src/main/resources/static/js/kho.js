@@ -33,6 +33,24 @@
         thongTin.textContent = text;
     };
 
+    // Form xuất: nội dung hộp thoại xác nhận (app.js) ghi rõ vật tư, số lượng và lý do xuất.
+    // Chưa chọn vật tư hoặc chưa nhập số lượng thì bỏ data-confirm để server báo lỗi nhập liệu như bình thường.
+    const formXuat = document.getElementById('formXuatKho');
+    const capNhatXacNhan = () => {
+        if (!formXuat) return;
+        const o = chon.selectedOptions[0];
+        const sl = Number(soLuong.value);
+        if (!o || !o.value || !Number.isInteger(sl) || sl <= 0) {
+            delete formXuat.dataset.confirm;
+            return;
+        }
+        const lyDo = cacLyDo.find(r => r.checked);
+        formXuat.dataset.confirm = `Xuất ${sl} ${o.dataset.dvt.toLowerCase()} "${o.dataset.ten}" (mã ${o.value})`
+            + (lyDo ? `, lý do: ${lyDo.value}` : '')
+            + '. Số lượng tồn kho sẽ bị trừ tương ứng. Tiếp tục?';
+    };
+    formXuat?.addEventListener('submit', capNhatXacNhan, true);
+
     chon.addEventListener('change', capNhat);
     soLuong.addEventListener('input', capNhat);
     cacLyDo.forEach(r => r.addEventListener('change', capNhat));

@@ -79,11 +79,12 @@ Nguồn yêu cầu: `UML_QuanLyPhongKhamNhaKhoa_ĐHKH.docx` (37 use case, 16 b�
 - [x] Trang cập nhật hiển thị trạng thái và số lần dịch vụ đã được thực hiện
 
 ## Giai đoạn 7 — Khám & điều trị (UC14–19, rồi hoàn thiện UC05–07)
-- [ ] Danh sách "bệnh nhân hôm nay" của bác sĩ (lịch đã xác nhận trong ngày) + tìm bệnh nhân đến trực tiếp
-- [ ] Ghi nhận lần khám (UC14): lý do, triệu chứng, tình trạng ban đầu
-- [ ] Kết quả và chẩn đoán (UC15): sơ đồ răng (32 răng, ký hiệu FDI) bấm vào từng răng để ghi `TinhTrangRang`
+- [x] Danh sách "bệnh nhân hôm nay" (lịch đã xác nhận trong ngày, đánh dấu đã khám) + tìm bệnh nhân đến trực tiếp + lần khám gần đây. Nhân viên xem được của mọi bác sĩ
+- [x] Ghi nhận lần khám (UC14): từ lịch hẹn hôm nay (đã xác nhận, đã có hồ sơ, chưa khám) hoặc khám trực tiếp; hiển thị tiền sử bệnh nổi bật
+- [x] Kết quả và chẩn đoán (UC15): sơ đồ răng 32 răng FDI, bấm từng răng chọn tình trạng (9 loại, có màu) + ghi chú; chỉ bác sĩ khám được sửa
+- [x] Dịch vụ chẩn đoán trong lần khám (phần UC17): chọn dịch vụ đang hoạt động, nhiều răng thì mỗi răng một bản ghi, nhập kết quả; bác sĩ hoặc nhân viên (phải chọn bác sĩ thực hiện)
 - [ ] Lập kế hoạch điều trị (UC16): nhiều giai đoạn, mỗi giai đoạn chọn dịch vụ đang hoạt động, tự tính chi phí dự kiến
-- [ ] Ghi nhận dịch vụ đã thực hiện (UC17): gắn lần khám **hoặc** giai đoạn, vị trí răng, bác sĩ, thời gian, kết quả (X-quang)
+- [ ] Ghi nhận dịch vụ đã thực hiện theo giai đoạn của kế hoạch (phần còn lại của UC17)
 - [ ] Cập nhật trạng thái giai đoạn (UC18) theo sơ đồ trạng thái 2.3.3
 - [ ] Tra cứu hồ sơ điều trị (UC19)
 - [ ] Hoàn thiện các tab hồ sơ bệnh nhân: lịch sử khám (UC05), dịch vụ chẩn đoán (UC06), tiến trình dạng timeline (UC07)

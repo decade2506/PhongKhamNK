@@ -89,7 +89,7 @@ Ký hiệu nguồn:
 ---
 
 ## 3. Thứ tự đề xuất
-1. Sửa app: A1, A2, E1 (nhỏ, có test).
-2. Chốt A3: sửa app (đề xuất) hay sửa docx.
+1. **Đã sửa trong app:** A2 (thẻ "Kết quả khám và chẩn đoán" ở `/ke-hoach/{ma}`), A3 (migration V6, mã ca dạng `LLV0001`), E1.
+2. A1: nhóm chọn bỏ qua, vì không hiện trong ảnh chụp.
 3. Sửa docx: B1, D1, D2, D4; viết D3.
 4. C1–C10: tùy nhóm.

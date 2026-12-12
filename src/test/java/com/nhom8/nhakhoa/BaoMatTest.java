@@ -98,7 +98,8 @@ class BaoMatTest {
 
     @Test
     void datLichTrucTuyenKhongCanDangNhap() throws Exception {
-        // Trang chưa xây dựng (giai đoạn 5) nên trả 404, nhưng không bị chuyển về trang đăng nhập
-        mvc.perform(get("/dat-lich")).andExpect(status().isNotFound());
+        mvc.perform(get("/dat-lich")).andExpect(status().isOk());
+        // Phần quản lý lịch hẹn vẫn phải đăng nhập
+        mvc.perform(get("/lich-hen")).andExpect(status().is3xxRedirection());
     }
 }

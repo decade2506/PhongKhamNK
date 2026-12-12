@@ -7,7 +7,7 @@ Nguồn yêu cầu: `UML_QuanLyPhongKhamNhaKhoa_ĐHKH.docx` (37 use case, 16 b�
 - Spring Web, Thymeleaf, Spring Data JPA, Spring Security (BCrypt), Validation
 - **MySQL 8** chạy bằng Docker (`docker-compose.yml`), `utf8mb4`
 - **Flyway** quản lý schema: SQL viết tay theo mục 3.5, giữ nguyên các `CHECK`. Hibernate chỉ `ddl-auto=validate`
-- Bootstrap 5 + Bootstrap Icons (CDN), HTMX cho vài chỗ cần cập nhật một phần trang (khung giờ trống, tính tiền)
+- Bootstrap 5 + Bootstrap Icons (WebJars), `fetch` + JSON cho vài chỗ cần cập nhật một phần trang (khung giờ trống, tìm bệnh nhân)
 - Package: `com.nhom8.nhakhoa`, chia theo tầng: `entity`, `repository`, `service`, `controller`, `dto`, `config`
 
 ## Quy ước chung
@@ -62,13 +62,15 @@ Nguồn yêu cầu: `UML_QuanLyPhongKhamNhaKhoa_ĐHKH.docx` (37 use case, 16 b�
 - [x] Bác sĩ chỉ xem; nút thêm/sửa ẩn với bác sĩ và URL bị chặn 403
 
 ## Giai đoạn 5 — Lịch hẹn (UC08–13)
-- [ ] `LichHenService.timKhungGioTrong(bacSi, ngay)`: lấy ca làm việc, trừ lịch hẹn chưa hủy (UC12)
-- [ ] Tạo lịch hẹn (UC08): chọn bệnh nhân hoặc nhập tên + SĐT, chọn bác sĩ + ngày, HTMX nạp khung giờ trống, lưu ở trạng thái "Chờ xác nhận"
-- [ ] Trang công khai `/dat-lich` (UC09): tối ưu cho điện thoại, kiểm tra định dạng SĐT, không lộ dữ liệu khác
-- [ ] Xác nhận / hủy (UC10): kiểm tra trùng lại khi xác nhận; lịch đã hủy giữ lại và giải phóng khung giờ
-- [ ] Cập nhật lịch hẹn (UC11), chặn khi đã hủy
-- [ ] Tra cứu (UC13): lọc theo bệnh nhân, bác sĩ, trạng thái, khoảng ngày; có tab riêng cho "Chờ xác nhận"
-- [ ] Unit test: trùng khung giờ, lịch hủy không tính là trùng, ngoài ca làm việc bị từ chối
+- [x] `LichHenService.layKhungGio(bacSi, ngay)`: chia ca làm việc thành khung 30 phút, đánh dấu khung đã có hẹn (lịch chưa hủy) hoặc đã qua (UC12)
+- [x] Tạo lịch hẹn (UC08): tìm và chọn bệnh nhân, hoặc nhập tên + SĐT (tự gắn hồ sơ nếu SĐT đã có); chọn bác sĩ + ngày, khung giờ trống nạp bằng `fetch` (JSON) thay cho HTMX; lưu ở trạng thái "Chờ xác nhận"
+- [x] Trang công khai `/dat-lich` (UC09): tối ưu cho điện thoại, kiểm tra định dạng SĐT, giờ trong giờ mở cửa, đặt trước tối đa 60 ngày; chỉ hiện tên + chuyên môn bác sĩ
+- [x] Xác nhận / hủy (UC10): khi xác nhận kiểm tra lại ca làm việc và trùng lịch, bắt buộc đã có bác sĩ, tự gắn hồ sơ theo SĐT; lịch đã hủy giữ lại và giải phóng khung giờ
+- [x] Cập nhật lịch hẹn (UC11), chặn khi đã hủy; chỉ kiểm tra lại khung giờ khi đổi bác sĩ hoặc thời gian
+- [x] Tra cứu (UC13): lọc theo bệnh nhân/người hẹn, bác sĩ, trạng thái, khoảng ngày; lối tắt "Hôm nay", "Chờ xác nhận" (có số đếm). Bác sĩ mặc định thấy lịch của mình
+- [x] Trang chi tiết lịch hẹn; nút "Tạo hồ sơ bệnh nhân" điền sẵn tên + SĐT cho người chưa có hồ sơ
+- [x] `V3__seed_lich_hen.sql`: 8 lịch hẹn mẫu (đã xác nhận, chờ xác nhận, trực tuyến chưa chọn bác sĩ, đã hủy, đã qua)
+- [x] Test: trùng khung giờ, lịch hủy không tính là trùng, ngoài ca / đã qua bị từ chối, xác nhận yêu cầu trực tuyến, phân quyền
 
 ## Giai đoạn 6 — Dịch vụ (UC20–22)
 - [ ] Danh sách, thêm (kiểm tra trùng tên), cập nhật thông tin và giá

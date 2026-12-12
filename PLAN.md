@@ -39,13 +39,14 @@ Nguồn yêu cầu: `UML_QuanLyPhongKhamNhaKhoa_ĐHKH.docx` (37 use case, 16 b�
 - [x] Test: entity khớp schema (`validate`), unit test nghiệp vụ, test CHECK và dữ liệu mẫu trên MySQL
 
 ## Giai đoạn 2 — Bảo mật + khung giao diện (UC01)
-- [ ] `SecurityConfig`: form login, BCrypt, 3 vai trò `QUAN_TRI`, `NHAN_VIEN`, `BAC_SI`
-- [ ] `UserDetailsService` đọc `TaiKhoan`; tài khoản "Bị khóa" thì không đăng nhập được, có thông báo riêng
-- [ ] Mở công khai: `/login`, `/dat-lich/**`, `/css/**`, `/js/**`
-- [ ] Phân quyền URL theo module (bảng ở cuối file)
-- [ ] `layout.html`: sidebar theo vai trò, topbar có tên người dùng + đăng xuất, vùng flash message, modal xác nhận dùng chung
-- [ ] Fragment dùng chung: badge trạng thái, phân trang, ô tìm kiếm
-- [ ] Trang `/login` + trang chủ theo vai trò (dashboard đơn giản)
+- [x] `SecurityConfig`: form login, BCrypt, 3 vai trò `QUAN_TRI`, `NHAN_VIEN`, `BAC_SI`
+- [x] `UserDetailsService` đọc `TaiKhoan`; tài khoản "Bị khóa" thì không đăng nhập được, có thông báo riêng
+- [x] Mở công khai: `/login`, `/dat-lich/**`, `/webjars/**`, `/css/**`, `/js/**`, `/img/**`
+- [x] Phân quyền URL theo module (bảng ở cuối file)
+- [x] `layout.html`: sidebar theo vai trò (thành offcanvas trên điện thoại), topbar có tên người dùng + đăng xuất, vùng flash message, modal xác nhận dùng chung (`data-confirm`)
+- [x] Fragment dùng chung: badge trạng thái, phân trang, trạng thái trống, lỗi validation; helper `@ui` (màu badge, định dạng tiền)
+- [x] Trang `/login` + trang chủ theo vai trò (lối tắt nhanh), trang lỗi 403/404/500
+- [x] Bootstrap 5.3 + Bootstrap Icons qua WebJars (chạy được khi không có mạng)
 
 ## Giai đoạn 3 — Người dùng & phân quyền (UC35–37)
 - [ ] Danh sách tài khoản, tạo mới, xem, cập nhật (kiểm tra trùng tên đăng nhập)
@@ -100,7 +101,7 @@ Nguồn yêu cầu: `UML_QuanLyPhongKhamNhaKhoa_ĐHKH.docx` (37 use case, 16 b�
 
 ## Giai đoạn 10 — Hoàn thiện
 - [ ] Dashboard theo vai trò (lịch hôm nay, yêu cầu chờ xác nhận, hóa đơn còn nợ, cảnh báo kho)
-- [ ] Rà validation cho mọi form, trang lỗi 403/404
+- [ ] Rà validation cho mọi form
 - [ ] Kiểm tra responsive, nhất là `/dat-lich` trên điện thoại
 - [ ] Chụp màn hình các trang để đưa vào mục **3.6 Thiết kế giao diện**
 - [ ] Đối chiếu lại 37 use case, đánh dấu cái nào đã làm

@@ -48,3 +48,47 @@ document.addEventListener('DOMContentLoaded', () => {
         setTimeout(() => bootstrap.Alert.getOrCreateInstance(el).close(), 5000);
     });
 });
+
+// Tách khỏi listener trên để vẫn chạy ở trang không có hộp thoại xác nhận (#xacNhanModal)
+document.addEventListener('DOMContentLoaded', () => {
+    /*
+     * Trạng thái đang xử lý (mục 1.4.4): khi form thật sự được gửi, khóa các nút submit và hiện spinner.
+     * Kiểm tra sau khi mọi handler submit khác đã chạy (setTimeout 0): nếu submit bị chặn (người dùng hủy
+     * hộp thoại data-confirm ở trên, hoặc script kiểm tra phía client báo lỗi) thì không khóa.
+     * Lúc này trình duyệt đã lấy xong dữ liệu form nên khóa nút không làm mất name/value của nút đã bấm.
+     */
+    const moKhoa = (form) => {
+        form.querySelectorAll('[data-dang-xu-ly]').forEach((nut) => {
+            nut.disabled = false;
+            nut.innerHTML = nut.dataset.noiDungCu;
+            delete nut.dataset.dangXuLy;
+            delete nut.dataset.noiDungCu;
+        });
+        delete form.dataset.daXacNhan;
+    };
+
+    document.addEventListener('submit', (e) => {
+        const form = e.target;
+        if (form.target === '_blank') return;
+        setTimeout(() => {
+            if (e.defaultPrevented) return;
+            const cacNut = form.querySelectorAll('button[type="submit"], button:not([type]), input[type="submit"]');
+            const nutBam = e.submitter && form.contains(e.submitter) ? e.submitter : cacNut[0];
+            cacNut.forEach((nut) => {
+                if (nut.dataset.dangXuLy) return;
+                nut.dataset.dangXuLy = '1';
+                nut.dataset.noiDungCu = nut.innerHTML;
+                nut.disabled = true;
+                if (nut === nutBam && nut.tagName === 'BUTTON') {
+                    nut.innerHTML = '<span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>'
+                        + '<span role="status">Đang xử lý…</span>';
+                }
+            });
+        }, 0);
+    });
+
+    // Quay lại trang bằng nút Back (trang lấy từ bộ nhớ đệm) thì mở khóa các nút còn đang khóa
+    window.addEventListener('pageshow', (e) => {
+        if (e.persisted) document.querySelectorAll('form').forEach(moKhoa);
+    });
+});

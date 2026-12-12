@@ -55,10 +55,11 @@ Nguồn yêu cầu: `UML_QuanLyPhongKhamNhaKhoa_ĐHKH.docx` (37 use case, 16 b�
 - [x] Lịch làm việc bác sĩ: bảng theo tuần (lọc bác sĩ, chuyển tuần), tạo ca hàng loạt theo khoảng ngày + các thứ (bỏ qua ngày trùng ca), xóa ca (chặn nếu đã có lịch hẹn chưa hủy). Bác sĩ chỉ xem, mặc định thấy lịch của mình
 
 ## Giai đoạn 4 — Bệnh nhân (UC02–04)
-- [ ] Thêm bệnh nhân; nếu trùng số điện thoại thì báo và đưa sang trang cập nhật (UC02 extend bởi UC03)
-- [ ] Cập nhật bệnh nhân
-- [ ] Tra cứu theo mã / họ tên / SĐT / CCCD, có phân trang
-- [ ] Trang hồ sơ bệnh nhân dạng tab (Thông tin | Lịch sử khám | Dịch vụ chẩn đoán | Tiến trình | Hóa đơn). Các tab sau để trống, làm ở giai đoạn 7–8
+- [x] Thêm bệnh nhân; nếu trùng số điện thoại thì báo và đưa sang trang cập nhật (UC02 extend bởi UC03). Trùng CCCD cũng bị chặn
+- [x] Cập nhật bệnh nhân (SĐT/CCCD không được trùng với bệnh nhân khác)
+- [x] Tra cứu theo mã / họ tên / SĐT / CCCD, có phân trang, tìm không phân biệt dấu (collation `utf8mb4_unicode_ci`)
+- [x] Trang hồ sơ bệnh nhân: thẻ thông tin + tiền sử bệnh nổi bật, các tab Lịch sử khám | Kế hoạch điều trị | Lịch hẹn | Hóa đơn. Tab "Dịch vụ chẩn đoán" và "Tiến trình" (UC06–07) thêm ở giai đoạn 7
+- [x] Bác sĩ chỉ xem; nút thêm/sửa ẩn với bác sĩ và URL bị chặn 403
 
 ## Giai đoạn 5 — Lịch hẹn (UC08–13)
 - [ ] `LichHenService.timKhungGioTrong(bacSi, ngay)`: lấy ca làm việc, trừ lịch hẹn chưa hủy (UC12)

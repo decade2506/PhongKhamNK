@@ -1,164 +1,95 @@
 # Rà soát app so với báo cáo (UML_QuanLyPhongKhamNhaKhoa_ĐHKH.docx)
 
-Đối chiếu các nguồn sau:
-- Toàn bộ phần chữ của docx.
-- Các ảnh sơ đồ trong `word/media`.
-- File nguồn StarUML (`D:\College\Design_UML_Stuff\*.mdj`).
-- Code app: SecurityConfig, controller, service, entity, template, `V1__schema.sql`.
-
-Chưa dò từng bước của 12 sơ đồ hoạt động và 8 sơ đồ tuần tự. Mới xem các sơ đồ liên quan đến lịch hẹn: 2.2.2, 2.2.3, 3.1.1, 3.1.2.
+Lần rà soát này dùng bản docx nhóm đã cập nhật (có UC38). Đã đối chiếu:
+- Toàn bộ phần chữ: mô tả bài toán, chương 1, 38 UC, mô tả 18 lớp, 16 bảng CSDL.
+- Cả 44 ảnh trong docx: 7 sơ đồ use case, 12 sơ đồ hoạt động, 6 sơ đồ trạng thái, 8 sơ đồ tuần tự, 7 sơ đồ lớp, sơ đồ thành phần, sơ đồ triển khai và ERD.
+- Code app: SecurityConfig, service, controller, template, `app.js`, `V1__schema.sql`.
 
 ---
 
-## 1. Chức năng hiện có của app
+## 1. Những điểm lần trước đã khớp
 
-### Vai trò và quyền truy cập
-| Vai trò | Truy cập |
+| Mục cũ | Hiện trạng |
 |---|---|
-| Khách (không đăng nhập) | Trang đăng nhập; trang đặt lịch trực tuyến `/dat-lich` |
-| Quản trị viên | Tài khoản; **lịch làm việc (xem, tạo ca, xóa ca)** |
-| Nhân viên phòng khám | Bệnh nhân, lịch hẹn, lịch làm việc (xem, tạo ca, xóa ca), xem hồ sơ khám và kế hoạch, ghi nhận dịch vụ đã thực hiện, dịch vụ, hóa đơn, kho |
-| Bác sĩ | Khám bệnh, kế hoạch điều trị, ghi nhận dịch vụ; **xem** bệnh nhân, lịch hẹn và lịch làm việc |
+| L1–L4 lịch làm việc | Docx đã có UC38 cho Nhân viên, và sơ đồ 2.1.2.3, 3.2.1.3, 3.2.1.7 đã có `LichLamViec`. App chỉ cho nhân viên vào |
+| Q1–Q2 quyền bác sĩ | UC04–UC07 và UC13 có tác nhân Bác sĩ, sơ đồ 2.1.2.2 và 2.1.2.3 đã nối với Bác sĩ |
+| N1 trạng thái giai đoạn | UC18 và sơ đồ 2.2.7 ghi "chỉ chuyển sang trạng thái kế tiếp"; app chặn ở cả giao diện lẫn backend |
+| N2 tự chuyển giai đoạn | UC17, sơ đồ 2.2.6, 2.3.3 và 3.1.4 đều có bước "Chưa bắt đầu → Đang thực hiện" khi ghi nhận dịch vụ |
+| N3 xác nhận xuất kho | App có hộp thoại xác nhận ghi rõ vật tư và số lượng |
+| N4 trạng thái đang xử lý | `app.js` khóa nút và hiện "Đang xử lý…" cho mọi form, kể cả form lọc |
+| N5 giờ đặt trực tuyến | UC09 đã ghi giờ 8:00–12:00, 13:30–17:30 và tối đa 60 ngày |
+| N6 xác nhận lịch hẹn | UC10 và sơ đồ 2.2.2 có nhánh "Chưa có bác sĩ" và bước tự gắn hồ sơ theo SĐT |
+| N7 bác sĩ phụ trách | Tiền điều kiện UC18 đã ghi "bác sĩ là người phụ trách kế hoạch" |
 
-### Chức năng theo module
-| Module | URL | Chức năng | UC trong docx |
+Cũng đã khớp:
+- 7 sơ đồ use case, sơ đồ thành phần và sơ đồ triển khai.
+- Các sơ đồ trạng thái hóa đơn, giai đoạn, vật tư, tài khoản và dịch vụ.
+- Schema khớp mục 3.5 ở 15/16 bảng; bảng còn lại xem A3.
+
+---
+
+## 2. Những chỗ còn lệch
+
+Ký hiệu nguồn:
+- **App lỏng**: docx yêu cầu, app làm thiếu hoặc lỏng hơn.
+- **Docx thiếu**: app có, docx chưa ghi.
+- **Docx tự lệch**: lỗi nằm trong docx, không liên quan app.
+
+### A. App lỏng hơn docx (nên sửa app)
+
+| # | Lệch | Căn cứ trong docx | Hướng sửa app |
 |---|---|---|---|
-| Đăng nhập | `/login` | Đăng nhập; phân biệt sai mật khẩu và tài khoản bị khóa; mật khẩu BCrypt | UC01 |
-| Trang chủ | `/` | Dashboard riêng cho từng vai trò. Admin: thống kê tài khoản và ca làm việc hôm nay. Bác sĩ: ca hôm nay và bệnh nhân hôm nay | Không có |
-| Bệnh nhân | `/benh-nhan` | Tra cứu theo mã, tên, SĐT, CCCD; thêm (trùng SĐT thì gợi ý chuyển sang cập nhật); cập nhật; hồ sơ gồm thông tin, lịch hẹn, lịch sử khám, dịch vụ chẩn đoán, tiến trình lọc theo khoảng ngày, kế hoạch, hóa đơn | UC02–UC07 |
-| Lịch hẹn | `/lich-hen` | Tra cứu theo từ khóa, bác sĩ, trạng thái, khoảng ngày; tạo lịch (chọn bệnh nhân có hồ sơ hoặc nhập họ tên và SĐT); hiển thị khung giờ 30 phút còn trống theo ca làm việc; cập nhật; xác nhận hoặc hủy, có hộp thoại xác nhận | UC08, UC10–UC13 |
-| Đặt lịch trực tuyến | `/dat-lich` | Bệnh nhân gửi yêu cầu (họ tên, SĐT, ngày giờ, bác sĩ nếu có, lý do); trạng thái Chờ xác nhận | UC09 |
-| Lịch làm việc | `/lich-lam-viec` | Xem lịch theo tuần; tạo nhiều ca cùng lúc; xóa ca | **Không có UC** |
-| Khám bệnh | `/kham` | Danh sách lịch hẹn đã xác nhận hôm nay; tìm bệnh nhân đến khám trực tiếp; tạo lần khám; ghi kết quả, chẩn đoán, tình trạng từng răng (FDI); ghi nhận dịch vụ chẩn đoán | UC14, UC15, UC17 |
-| Kế hoạch điều trị | `/ke-hoach` | Tra cứu theo bệnh nhân, bác sĩ, trạng thái; lập kế hoạch có nhiều giai đoạn, chỉ chọn dịch vụ đang hoạt động, tự tính chi phí dự kiến; cập nhật trạng thái giai đoạn; ghi nhận dịch vụ theo giai đoạn; tự hoàn thành kế hoạch khi mọi giai đoạn hoàn thành | UC16–UC19 |
-| Dịch vụ | `/dich-vu` | Danh sách, thêm, sửa (kiểm tra trùng tên), ngưng hoặc kích hoạt, có hộp thoại xác nhận | UC20–UC22 |
-| Hóa đơn | `/hoa-don` | Danh sách bệnh nhân đang có dịch vụ chưa lập hóa đơn; lập hóa đơn từ các dịch vụ đã chọn; tra cứu và đối chiếu (tổng tiền, đã trả, còn lại); ghi nhận thanh toán nhiều đợt; hủy kèm lý do khi chưa có thanh toán | UC23–UC28 |
-| Kho | `/kho` | Tồn kho (tìm kiếm, lọc theo loại và mức tồn, cảnh báo); thêm và sửa vật tư; nhập kho theo lô có HSD; xuất kho (điều trị, thanh lý, khác); theo dõi HSD (sắp hết hạn, đã hết hạn, cần thanh lý) | UC29–UC34 |
-| Tài khoản | `/tai-khoan` | Danh sách, tạo, sửa, gán vai trò, nhập chuyên môn cho bác sĩ, khóa hoặc kích hoạt, có hộp thoại xác nhận | UC35–UC37 |
+| A1 | Lịch hẹn **đã có lần khám** vẫn bấm được "Cập nhật" và "Hủy lịch hẹn". Sau khi hủy, lần khám trỏ tới một lịch hẹn "Đã hủy" | Sơ đồ trạng thái 2.3.1: "Đã xác nhận" đi tới trạng thái kết thúc (đã khám xong) | `LichHenService.capNhat` và `huy` chặn khi `lanKhamRepo.existsByLichHen_MaLichHen(ma)`. `lichhen/chi-tiet.html` ẩn hai nút và ghi "Lịch hẹn đã được khám". Thêm test |
+| A2 | Trang chi tiết hồ sơ điều trị (`/ke-hoach/{ma}`) chỉ có kế hoạch, giai đoạn và dịch vụ. **Không có kết quả khám và chẩn đoán**; phải bấm sang hồ sơ bệnh nhân mới thấy | UC19 bước 4: "hiển thị kết quả khám, chẩn đoán, kế hoạch điều trị, trạng thái các giai đoạn và các dịch vụ đã thực hiện". `HoSoDieuTri.layChiTiet()` cũng ghi như vậy | `kehoach/chi-tiet.html` thêm thẻ "Kết quả khám và chẩn đoán": các lần khám của bệnh nhân (ngày, bác sĩ, kết quả, chẩn đoán, link `/kham/{ma}`). `KeHoachController` nạp `lanKhamRepo.cuaBenhNhan` |
+| A3 | `LichLamViec.MaLLV` trong app là `INT AUTO_INCREMENT` | 3.2.2.3 ghi `maLLV: String`; 3.5.3.2 và ERD 3.5.1 ghi `VARCHAR(10)`, giống mọi bảng khác | **Sửa app (đề xuất):** migration V6 đổi cột sang `VARCHAR(10)`, mã dạng `LLV0001`; thêm `LoaiMa.LICH_LAM_VIEC` vào `MaSinhService`; đổi kiểu id ở entity, repository, `LichLamViecService.xoa`, controller, template xóa ca và test. **Hoặc sửa docx:** đổi 2 bảng chữ, ERD và sơ đồ lớp 3.2.1.3, 3.2.1.7. Hướng này phải sửa 3 sơ đồ nên tốn hơn |
 
-Schema CSDL (`V1__schema.sql`) **khớp mục 3.5** đến từng bảng, cột, kiểu dữ liệu và ràng buộc CHECK.
+### B. Docx mô tả nhưng app không làm
+
+| # | Lệch | Hướng sửa |
+|---|---|---|
+| B1 | UC17, sơ đồ hoạt động 2.2.6 và tuần tự 3.1.4 đều ghi "nhập kết quả (mô tả hoặc **ảnh phim X-quang**)". App chỉ có ô chữ, không tải ảnh lên được | **Sửa docx (đề xuất):** đổi thành "nhập kết quả (ví dụ: mô tả phim X-quang)" ở UC17 và 2 sơ đồ. Cột `KetQua TEXT` và `ketQua: String` vốn đã là văn bản. **Hoặc sửa app:** thêm upload ảnh và lưu đường dẫn vào `KetQua`, tốn nhiều công hơn (lưu file, hiển thị, bảo vệ quyền xem) |
+
+### C. App có quy tắc mà docx chưa ghi (giữ app; muốn thì thêm 1 câu vào docx)
+
+Đây là các ràng buộc kiểm tra hợp lệ, không trái docx. Khi bảo vệ có thể bị hỏi "quy tắc này ở đâu trong báo cáo". Thêm hay không là tùy nhóm.
+
+| # | Quy tắc trong app | Chỗ có thể thêm câu |
+|---|---|---|
+| C1 | Khung giờ phải nằm trong ca làm việc và ở tương lai; không xác nhận được lịch hẹn đã qua giờ | UC10 bước kiểm tra; UC08/UC11 đã ngầm có qua UC12 |
+| C2 | Chỉ bác sĩ khám mới sửa được kết quả của lần khám đó | Tiền điều kiện UC15 |
+| C3 | Kế hoạch: mỗi giai đoạn phải có ít nhất một dịch vụ; thời gian dự kiến không trước hôm nay | UC16 bước kiểm tra |
+| C4 | Ghi nhận dịch vụ theo kế hoạch: chỉ chọn dịch vụ dự kiến của giai đoạn; giai đoạn đã Hoàn thành thì không ghi thêm | UC17 |
+| C5 | Nhập kho: ngày nhập không sau hôm nay, hạn sử dụng phải sau ngày nhập, không nhập lô đã hết hạn | UC31 (xem thêm D2) |
+| C6 | Xuất kho: lô đã hết hạn chỉ được xuất với lý do "Thanh lý"; tồn khả dụng = tồn kho − phần còn lại của các lô hết hạn; lý do "Khác" bắt buộc ghi chú | UC32 bước 5 |
+| C7 | Tạo ca: tối đa 92 ngày mỗi lần | UC38 bước 4 |
+| C8 | Tài khoản: mật khẩu tối thiểu 6 ký tự; bác sĩ bắt buộc có chuyên môn; không tự khóa mình và không tự đổi vai trò của mình | UC35, UC37 |
+| C9 | Cập nhật vật tư cũng kiểm tra trùng tên (docx chỉ ghi khi thêm) | UC30 bước 5 |
+| C10 | Trang chủ (dashboard) riêng cho từng vai trò, không có UC | Mục 3.6 Thiết kế giao diện (đang trống) |
+
+### D. Docx tự lệch hoặc còn trống (không liên quan app)
+
+| # | Vấn đề | Hướng sửa |
+|---|---|---|
+| D1 | Trang bìa ghi "Huế, 10/2022", nhưng năm học là 2026–2027 | Sửa ngày |
+| D2 | UC31 và sơ đồ 2.2.12, 3.1.8: hệ thống không có bước kiểm tra, cũng không có nhánh "không hợp lệ" (bước kiểm tra nằm bên làn Nhân viên). App có kiểm tra (C5) | Thêm vào UC31: "Hệ thống kiểm tra tính hợp lệ; nếu không hợp lệ thì thông báo lỗi". Sơ đồ có thể giữ |
+| D3 | 1.5 "Trình bày kế hoạch thực hiện", 3.6 "Thiết kế giao diện", Kết luận: mới có tiêu đề hoặc câu mẫu | Viết nội dung. 3.6 có thể dùng ảnh trong `docs/CHUP_MAN_HINH.md` |
+| D4 | Mục lục: 3.5 và 3.6 chưa có số trang, số trang của các mục khác đã cũ | Cập nhật mục lục (References → Update Table) |
+
+### E. Trong code
+
+| # | Vấn đề | Hướng sửa |
+|---|---|---|
+| E1 | Javadoc `LichLamViecService` vẫn ghi "Báo cáo không có use case riêng… thiết lập sẵn" | Đổi thành "UC38: nhân viên thiết lập ca làm việc của bác sĩ" |
+
+### Không phải lệch
+- Tên phương thức trong sơ đồ tuần tự khác tên trong code (ví dụ `layKhungGioTrong()` so với `LichHenService.layKhungGio`). Sơ đồ ở mức thiết kế, chức năng tương đương.
+- Nút bấm trong app ghi rõ hơn chữ "Lưu" của docx ("Thêm bệnh nhân", "Lưu lịch hẹn", "Lưu kế hoạch"…).
+- `BacSi` và `HoSoDieuTri` không có bảng riêng; mục 3.5 đã ghi là gộp vào `TaiKhoan` và `BenhNhan.NgayTaoHoSo`.
 
 ---
 
-## 2. Các điểm mâu thuẫn với docx
-
-Nguồn gốc của từng điểm:
-- **Thêm**: app tự thêm, docx không có.
-- **Thiếu**: app làm thiếu hoặc lỏng hơn docx.
-- **Docx**: docx tự lệch với chính nó, không liên quan app.
-
-### 2.1. Lịch làm việc
-| # | Mâu thuẫn | Nguồn |
-|---|---|---|
-| L1 | App có trang tạo và xóa ca làm việc. Docx không có UC nào; UC12 chỉ ghi "bác sĩ đã có lịch làm việc **được thiết lập sẵn**" và mục 3.2.2.3 ghi "được thiết lập sẵn trong hệ thống" | Thêm |
-| L2 | Quản trị viên vào được lịch làm việc: sidebar mục "Chung", thẻ ca hôm nay trên dashboard, nút "Tạo ca". Theo docx (2.1.1, 1.3.7, UC35–UC37), admin chỉ quản lý tài khoản | Thêm |
-| L3 | Bác sĩ xem được trang lịch làm việc. Docx không nhắc tới | Thêm |
-| L4 | Sơ đồ lớp tổng quát 3.2.1.1 và sơ đồ lớp module người dùng 3.2.1.7 có `LichLamViec`, nhưng sơ đồ lớp module lịch hẹn 3.2.1.3 thì không (chỉ có `BacSi.layLichLamViec()`) | Docx |
-
-### 2.2. Quyền của bác sĩ
-| # | Mâu thuẫn | Nguồn |
-|---|---|---|
-| Q1 | Bác sĩ xem được danh sách và hồ sơ bệnh nhân. Trong docx, tác nhân của UC04–UC07 chỉ là Nhân viên. Tuy vậy UC14 có bước "hệ thống hiển thị thông tin cơ bản và tiền sử bệnh của bệnh nhân" cho bác sĩ | Thêm |
-| Q2 | Bác sĩ xem được danh sách lịch hẹn, mặc định là lịch của mình. Trong docx, tác nhân của UC13 chỉ là Nhân viên | Thêm |
-
-### 2.3. Luồng nghiệp vụ
-| # | Mâu thuẫn | Nguồn |
-|---|---|---|
-| N1 | Sơ đồ trạng thái giai đoạn 2.3.3 chỉ đi một chiều: Chưa bắt đầu → Đang thực hiện → Hoàn thành. App cho đổi sang **bất kỳ** trạng thái nào, kể cả lùi lại hoặc nhảy thẳng sang Hoàn thành | Thiếu |
-| N2 | Ghi nhận dịch vụ vào giai đoạn Chưa bắt đầu thì app tự chuyển giai đoạn sang Đang thực hiện. Sơ đồ 2.3.3 chỉ có transition "Cập nhật" | Thêm |
-| N3 | Mục 1.4.3 yêu cầu bước xác nhận cho thao tác **xuất kho**. App submit thẳng, không có hộp thoại (các thao tác khác trong danh sách đều đã có) | Thiếu |
-| N4 | Mục 1.4.4 yêu cầu hiển thị trạng thái đang xử lý cho thao tác nặng. App chưa có spinner hay trạng thái chờ nào | Thiếu |
-| N5 | UC09: app chỉ cho chọn giờ trong giờ mở cửa (8:00–12:00, 13:30–17:30) và đặt trước tối đa 60 ngày. Docx không nhắc | Thêm |
-| N6 | UC10: yêu cầu chưa có bác sĩ thì không xác nhận được (phải cập nhật bác sĩ trước); khi xác nhận, app tự gắn hồ sơ nếu SĐT đã có. Docx không nhắc | Thêm |
-| N7 | UC18: app chỉ cho **bác sĩ phụ trách kế hoạch** đổi trạng thái giai đoạn. Docx ghi "Bác sĩ" chung | Thêm |
-
-### 2.4. Không phải mâu thuẫn
-- Lớp `BacSi` và `HoSoDieuTri` không có bảng riêng. Mục 3.5 đã ghi rõ là gộp vào `TaiKhoan` và vào `BenhNhan.NgayTaoHoSo`; app làm theo CSDL.
-- `BacSi.layLichLamViec()` được hiểu là lấy lịch của chính bác sĩ, nên giữ nguyên.
-- Sơ đồ trạng thái lịch hẹn (2.3.1) và vật tư (2.3.4) khớp với app.
-
----
-
-## 3. Hướng sửa
-
-### 3.1. Lịch làm việc (L1–L4): chọn một trong ba hướng
-
-**Hướng A: thêm UC "Thiết lập lịch làm việc bác sĩ" cho Nhân viên**
-- App:
-  - Bỏ quyền QUAN_TRI ở `/lich-lam-viec/**`.
-  - Bỏ link lịch làm việc trong sidebar và dashboard admin.
-  - Sửa test tương ứng.
-- Docx (chữ):
-  - Thêm UC38 vào 1.3.3, 2.1.1 và 2.1.3.
-  - 3.2.2.3: thêm `taoCa()`, `xoaCa()`.
-  - UC12: sửa tiền điều kiện.
-- Sơ đồ:
-  - 2.1.2.3: thêm use case nối với Nhân viên.
-  - 3.2.1.3: thêm `LichLamViec`, không bắt buộc.
-
-**Hướng B: giữ docx nguyên văn, ca làm việc "thiết lập sẵn"**
-- App:
-  - Bỏ trang tạo và xóa ca. Có thể giữ trang xem tuần ở dạng chỉ đọc vì phục vụ UC12.
-  - Bỏ link của admin.
-  - Seed ca làm việc phủ dài hơn, ví dụ 1 năm.
-- Docx: không sửa.
-- Rủi ro: khi bảo vệ có thể bị hỏi "ai thiết lập lịch làm việc?".
-
-**Hướng C (đề xuất): gộp vào lịch hẹn, bỏ khái niệm ca làm việc**
-- Quy tắc mới:
-  - Khung giờ trống = giờ làm việc chung của phòng khám − lịch hẹn chưa hủy của bác sĩ.
-  - UC12 đổi thành "Kiểm tra trùng lịch hẹn của bác sĩ".
-- App:
-  - `kiemTraKhungGio` dùng giờ mở cửa của phòng khám (đã có sẵn `KHUNG_GIO_TRUC_TUYEN`).
-  - Xóa entity, controller, template và repository `LichLamViec`.
-  - Sửa dashboard.
-  - Thêm migration xóa bảng.
-  - Cập nhật test.
-- Docx (chữ), những chỗ có cụm "lịch làm việc":
-  - Mô tả bài toán; 1.3.3; 1.4.6.
-  - UC08, UC11, UC12 (đổi tên, bỏ tiền điều kiện "thiết lập sẵn").
-  - Xóa 3.2.2.3, dòng `LichLamViec` trong bảng 3.5.2, mục 3.5.3.2, rồi đánh lại số.
-  - Kết luận: thêm hướng phát triển "quản lý lịch làm việc và ngày nghỉ của bác sĩ".
-  - Mô tả lớp `BacSi`: giữ nguyên.
-- Sơ đồ cần sửa (đã kiểm từng ảnh):
-
-| Mục | Ảnh | Sửa | File nguồn |
-|---|---|---|---|
-| 2.1.2.3 UC lịch hẹn | image4 | Đổi tên UC "Kiểm tra lịch làm việc của bác sĩ" | `UC_tong_the.mdj` (diagram `Quan_Ly_Lich_Hen`) |
-| 2.2.3 HĐ cập nhật lịch hẹn | image11 | Bước "Hiển thị các khung giờ còn trống theo lịch làm việc của bác sĩ" | `HoatDong_UC09-UC31.mdj` |
-| 3.1.2 TT cập nhật lịch hẹn | image28 | Message 12 "truy vấn lịch làm việc và lịch hẹn của bác sĩ" | **Chưa tìm thấy file nguồn** |
-| 3.2.1.1 Lớp tổng quát | image35 | Xóa `LichLamViec` và quan hệ với `BacSi` | `ClassDiagrams_Mẫu (1).mdj` (diagram `TongThe`) |
-| 3.2.1.7 Lớp người dùng | image41 | Xóa `LichLamViec` và quan hệ với `BacSi` | `ClassDiagrams_Mẫu (1).mdj` |
-| 3.5.1 Sơ đồ CSDL | image44 | Xóa bảng `LichLamViec` | `ERD (2).mdj` |
-
-- Không cần sửa: UC tổng quát 2.1.2.1, HĐ 2.2.2, TT 3.1.1, sơ đồ lớp 3.2.1.3, các sơ đồ trạng thái.
-
-### 3.2. Quyền của bác sĩ (Q1, Q2)
-- **(a) Sửa app:**
-  - Bỏ menu Bệnh nhân và Lịch hẹn của bác sĩ.
-  - Bác sĩ chỉ xem thông tin bệnh nhân qua màn khám và kế hoạch.
-- **(b) Sửa docx:**
-  - Thêm "Bác sĩ" vào tác nhân của UC04, UC05 (và UC06, UC07 nếu muốn) và UC13.
-  - Sơ đồ 2.1.2.2 và 2.1.2.3: thêm đường nối từ Bác sĩ.
-
-Đề xuất chọn (b), vì bác sĩ cần xem tiền sử bệnh và lịch hẹn của mình để làm việc.
-
-### 3.3. Luồng nghiệp vụ
-| # | Hướng sửa |
-|---|---|
-| N1 | **Sửa app:** chỉ cho chuyển sang trạng thái kế tiếp; dropdown chỉ hiện trạng thái kế tiếp |
-| N2 | Chọn một trong hai: **sửa app** (bỏ tự chuyển trạng thái), hoặc **sửa sơ đồ** 2.3.3 (đổi nhãn transition đầu thành "Cập nhật / Ghi nhận dịch vụ", file nguồn `State.mdj` hoặc `State_V2.mdj`) |
-| N3 | **Sửa app:** thêm `data-confirm` vào form trong `kho/xuat.html` |
-| N4 | **Sửa app:** trong `static/js/app.js`, khi submit form thì khóa nút và hiện spinner "Đang xử lý…" |
-| N5 | Chọn một: giữ app và thêm 1 câu vào bước kiểm tra của UC09; hoặc bỏ giới hạn trong app |
-| N6 | Giữ app (không có bác sĩ thì không kiểm tra trùng lịch được, mà docx lại yêu cầu kiểm tra) và thêm 1–2 câu vào luồng UC10 |
-| N7 | Chọn một: giữ app và thêm vào tiền điều kiện UC18; hoặc bỏ giới hạn trong app |
-
----
-
-## 4. Việc cần nhóm quyết định
-1. Lịch làm việc: hướng **A / B / C**.
-2. Quyền bác sĩ: **(a) / (b)**.
-3. N2, N5, N7: sửa app hay sửa docx.
-4. File nguồn của sơ đồ tuần tự 3.1.2: không có trong `D:\College\Design_UML_Stuff`.
-5. Xác nhận `ClassDiagrams_Mẫu (1).mdj` là bản chính. Đây là bản duy nhất có đủ 7 diagram module khớp với docx.
+## 3. Thứ tự đề xuất
+1. Sửa app: A1, A2, E1 (nhỏ, có test).
+2. Chốt A3: sửa app (đề xuất) hay sửa docx.
+3. Sửa docx: B1, D1, D2, D4; viết D3.
+4. C1–C10: tùy nhóm.

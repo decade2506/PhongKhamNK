@@ -30,12 +30,13 @@ Nguồn yêu cầu: `UML_QuanLyPhongKhamNhaKhoa_ĐHKH.docx` (37 use case, 16 b�
 **Xong khi:** `./mvnw spring-boot:run` khởi động được, kết nối được MySQL.
 
 ## Giai đoạn 1 — CSDL + Entity
-- [ ] `V1__schema.sql`: 16 bảng đúng mục 3.5 (PK, FK, UNIQUE, CHECK, kể cả CHECK "chỉ một trong MaGiaiDoan/MaLanKham" của `DichVuThucHien` và CHECK của `PhieuKho`)
-- [ ] `V2__seed.sql`: 1 admin, 2 nhân viên, 3 bác sĩ, lịch làm việc mẫu, ~10 dịch vụ, ~10 vật tư, vài bệnh nhân
-- [ ] 16 entity JPA + quan hệ (khóa kép cho `TinhTrangRang`, `GiaiDoan_DichVu`, `ChiTietHoaDon` dùng `@EmbeddedId`)
-- [ ] Enum trạng thái + converter
-- [ ] Repository cho từng entity
-- [ ] Test: context load với `ddl-auto=validate` (chứng minh entity khớp schema)
+- [x] `V1__schema.sql`: 16 bảng đúng mục 3.5 (PK, FK, UNIQUE, CHECK, kể cả CHECK "chỉ một trong MaGiaiDoan/MaLanKham" của `DichVuThucHien` và CHECK của `PhieuKho`)
+- [x] `V2__seed.sql`: 1 admin, 3 nhân viên (1 bị khóa), 3 bác sĩ, lịch làm việc 30 ngày, 13 dịch vụ (1 ngưng), 10 vật tư + phiếu kho, 8 bệnh nhân
+- [x] Entity JPA + quan hệ (`TinhTrangRang`, `ChiTietHoaDon` dùng `@EmbeddedId`; `GiaiDoan_DichVu` là `@ManyToMany`; `PhieuNhapKho`/`PhieuXuatKho` kế thừa `PhieuKho`)
+- [x] Phương thức nghiệp vụ theo sơ đồ lớp đặt trong entity (`HoaDon.ghiNhanThanhToan`, `VatTuYTe.giamTonKho`, `KeHoachDieuTri.layTienDo`...)
+- [x] Enum trạng thái + converter
+- [x] Repository + `MaSinhService` sinh mã `BN0001`, `HD0001`...
+- [x] Test: entity khớp schema (`validate`), unit test nghiệp vụ, test CHECK và dữ liệu mẫu trên MySQL
 
 ## Giai đoạn 2 — Bảo mật + khung giao diện (UC01)
 - [ ] `SecurityConfig`: form login, BCrypt, 3 vai trò `QUAN_TRI`, `NHAN_VIEN`, `BAC_SI`
@@ -120,5 +121,5 @@ Nguồn yêu cầu: `UML_QuanLyPhongKhamNhaKhoa_ĐHKH.docx` (37 use case, 16 b�
 ## Câu hỏi còn mở (sẽ tự giả định nếu chưa có câu trả lời)
 1. **Độ dài một khung giờ hẹn:** giả định 30 phút.
 2. **Ai nhập lịch làm việc bác sĩ:** giả định admin và nhân viên (giai đoạn 3).
-3. **Yêu cầu đặt lịch trực tuyến từ người chưa có hồ sơ:** lưu tên + SĐT trên `LichHen`, `MaBenhNhan` để NULL; khi bệnh nhân đến thì nhân viên tạo hồ sơ và gắn vào.
+3. ~~Yêu cầu đặt lịch trực tuyến từ người chưa có hồ sơ~~: đã có trong schema (`LichHen.MaBenhNhan` cho phép NULL, có `HoTenLienHe`, `SoDienThoaiLienHe`). Khi bệnh nhân đến, nhân viên tạo hồ sơ và gắn vào.
 4. **Có commit file .docx vào repo không:** giả định có, để trong `docs/`.

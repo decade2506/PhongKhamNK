@@ -24,6 +24,14 @@ mvnw.cmd spring-boot:run      # cmd / PowerShell
 ```
 Mở http://localhost:8080
 
+### Tài khoản mẫu (mật khẩu đều là `123456`)
+| Tên đăng nhập | Vai trò | Ghi chú |
+|---|---|---|
+| `admin` | Quản trị viên | |
+| `nhanvien1`, `nhanvien2` | Nhân viên phòng khám | |
+| `nhanvien3` | Nhân viên phòng khám | Đã bị khóa, dùng để thử đăng nhập bị từ chối |
+| `bacsi1`, `bacsi2`, `bacsi3` | Bác sĩ | Có lịch làm việc 30 ngày kể từ lần chạy đầu |
+
 Trong Eclipse: **File → Import → Maven → Existing Maven Projects**, chọn thư mục repo, rồi chạy `NhaKhoaApplication` bằng **Run As → Java Application** (hoặc **Spring Boot App** nếu đã cài Spring Tools).
 
 ## Các lệnh hay dùng
@@ -36,6 +44,17 @@ Trong Eclipse: **File → Import → Maven → Existing Maven Projects**, chọn
 
 ## Thay đổi CSDL
 Không sửa file migration đã commit. Muốn đổi schema thì thêm file mới trong `src/main/resources/db/migration`, đặt tên tăng dần: `V3__mo_ta_ngan.sql`, `V4__...`. Người khác pull về, chạy app là CSDL tự cập nhật.
+
+## Ánh xạ sơ đồ lớp → CSDL
+Phần lớn lớp trong sơ đồ lớp (mục 3.2) ứng với một bảng cùng tên. Các chỗ khác biệt:
+| Sơ đồ lớp | Cách cài đặt |
+|---|---|
+| `BacSi` | Không có bảng riêng: là `TaiKhoan` có vai trò "Bác sĩ" và cột `ChuyenMon` |
+| `HoSoDieuTri` | Không có bảng riêng: ngày tạo lưu ở `BenhNhan.NgayTaoHoSo`, nội dung là các `LanKham` và `KeHoachDieuTri` của bệnh nhân |
+| `PhieuNhapKho`, `PhieuXuatKho` | Hai lớp con của `PhieuKho`, lưu chung bảng `PhieuKho`, phân biệt bằng cột `LoaiPhieu` |
+| Quan hệ giai đoạn – dịch vụ dự kiến | Bảng trung gian `GiaiDoan_DichVu`, trong Java là `@ManyToMany` |
+
+Các phương thức nghiệp vụ trong sơ đồ lớp (`ghiNhanThanhToan()`, `giamTonKho()`, `layTienDo()`...) được đặt trong entity tương ứng. Các trạng thái lưu trong CSDL bằng chữ tiếng Việt, đúng như ràng buộc CHECK. Trong Java, chúng là enum ở `entity/enums`.
 
 ## Cấu trúc mã nguồn
 ```

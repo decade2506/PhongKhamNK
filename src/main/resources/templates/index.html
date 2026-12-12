@@ -10,6 +10,22 @@
         <p th:text="'Bạn đang đăng nhập với vai trò ' + ${@ui.nhan(#authentication.principal.vaiTro)} + '.'">Vai trò</p>
     </section>
 
+    <!-- Cảnh báo kho cho nhân viên (UC33, UC34) -->
+    <div class="card border-warning-subtle mb-4" th:if="${canhBaoKho != null and canhBaoKho.tong() > 0}">
+        <div class="card-body d-flex flex-wrap align-items-center gap-3">
+            <span class="nk-quick-icon text-warning-emphasis"><i class="bi bi-exclamation-triangle"></i></span>
+            <strong class="me-2">Cảnh báo kho vật tư</strong>
+            <a class="badge badge-soft-danger text-decoration-none fs-6 fw-medium" th:if="${canhBaoKho.hetHang > 0}"
+               th:href="@{/kho(muc='HET_HANG')}" th:text="|${canhBaoKho.hetHang} hết hàng|">1 hết hàng</a>
+            <a class="badge badge-soft-warning text-decoration-none fs-6 fw-medium" th:if="${canhBaoKho.duoiMuc > 0}"
+               th:href="@{/kho(muc='DUOI_MUC')}" th:text="|${canhBaoKho.duoiMuc} dưới mức tối thiểu|">2 dưới mức</a>
+            <a class="badge badge-soft-warning text-decoration-none fs-6 fw-medium" th:if="${canhBaoKho.loSapHetHan > 0}"
+               th:href="@{/kho/han-su-dung(loc='SAP_HET_HAN')}" th:text="|${canhBaoKho.loSapHetHan} lô sắp hết hạn|">1 lô</a>
+            <a class="badge badge-soft-danger text-decoration-none fs-6 fw-medium" th:if="${canhBaoKho.loCanThanhLy > 0}"
+               th:href="@{/kho/han-su-dung(loc='CAN_THANH_LY')}" th:text="|${canhBaoKho.loCanThanhLy} lô cần thanh lý|">1 lô</a>
+        </div>
+    </div>
+
     <h2 class="h6 fw-bold text-secondary text-uppercase mb-3">Truy cập nhanh</h2>
     <div class="row g-3">
 
@@ -43,6 +59,8 @@
                 <a class="nk-quick" th:href="@{/kho}">
                     <span class="nk-quick-icon"><i class="bi bi-box-seam"></i></span>
                     <span><strong>Kho vật tư</strong><span>Tồn kho, nhập xuất, hạn sử dụng</span></span>
+                    <span class="badge rounded-pill text-bg-danger nk-quick-badge" th:if="${canhBaoKho != null and canhBaoKho.tong() > 0}"
+                          th:text="${canhBaoKho.tong()}" title="Cảnh báo kho">3</span>
                 </a>
             </div>
             <div class="col-sm-6 col-xl-4">

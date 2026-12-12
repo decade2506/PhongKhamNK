@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(${vatTu == null} ? 'Thêm vật tư' : 'Cập nhật vật tư', ~{::main})}" lang="vi">
+<body>
+<main th:with="laSua=${vatTu != null}">
+    <a th:href="${laSua} ? @{/kho/vat-tu/{ma}(ma=${vatTu.maVatTu})} : @{/kho}"
+       class="text-decoration-none small d-inline-flex align-items-center gap-1 mb-3">
+        <i class="bi bi-arrow-left"></i> <span th:text="${laSua} ? ${vatTu.tenVatTu} : 'Tồn kho'">Tồn kho</span>
+    </a>
+
+    <div class="row">
+        <div class="col-xl-8 col-xxl-7">
+            <!-- UC29, UC30 -->
+            <form class="card" method="post" th:object="${form}" novalidate
+                  th:action="${laSua} ? @{/kho/vat-tu/{ma}/sua(ma=${vatTu.maVatTu})} : @{/kho/vat-tu/them}">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span th:text="${laSua} ? |Vật tư ${vatTu.maVatTu}| : 'Vật tư mới'">Vật tư mới</span>
+                    <span class="small text-secondary fw-normal" th:unless="${laSua}">Tồn ban đầu bằng 0, tăng khi lập phiếu nhập</span>
+                    <span class="small text-secondary fw-normal" th:if="${laSua}"
+                          th:text="|Tồn kho hiện tại: ${vatTu.soLuongTon} ${#strings.toLowerCase(vatTu.donViTinh)}|">Tồn kho</span>
+                </div>
+                <div class="card-body">
+                    <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger py-2">
+                        <div th:each="e : ${#fields.globalErrors()}" th:text="${e}">Lỗi</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="tenVatTu" class="form-label"><span class="bat-buoc">Tên vật tư</span></label>
+                        <input type="text" class="form-control" th:field="*{tenVatTu}" th:errorclass="is-invalid" autofocus
+                               maxlength="100" placeholder="Ví dụ: Găng tay y tế">
+                        <div class="invalid-feedback" th:errors="*{tenVatTu}">Lỗi</div>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="loaiVatTu" class="form-label"><span class="bat-buoc">Loại vật tư</span></label>
+                            <input type="text" class="form-control" th:field="*{loaiVatTu}" th:errorclass="is-invalid"
+                                   list="cacLoaiVatTu" maxlength="50" placeholder="Chọn hoặc nhập loại mới">
+                            <datalist id="cacLoaiVatTu">
+                                <option th:each="l : ${cacLoai}" th:value="${l}"></option>
+                            </datalist>
+                            <div class="invalid-feedback" th:errors="*{loaiVatTu}">Lỗi</div>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="donViTinh" class="form-label"><span class="bat-buoc">Đơn vị tính</span></label>
+                            <input type="text" class="form-control" th:field="*{donViTinh}" th:errorclass="is-invalid"
+                                   maxlength="20" placeholder="Hộp, Ống...">
+                            <div class="invalid-feedback" th:errors="*{donViTinh}">Lỗi</div>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="mucTonToiThieu" class="form-label"><span class="bat-buoc">Tồn tối thiểu</span></label>
+                            <input type="number" class="form-control" th:field="*{mucTonToiThieu}" th:errorclass="is-invalid"
+                                   min="0" step="1" inputmode="numeric">
+                            <div class="invalid-feedback" th:errors="*{mucTonToiThieu}">Lỗi</div>
+                        </div>
+                    </div>
+                    <div class="form-text mt-2"><i class="bi bi-info-circle me-1"></i>Tồn kho thấp hơn mức tối thiểu sẽ được cảnh báo ở trang tồn kho và trang chủ.</div>
+                </div>
+                <div class="card-footer bg-transparent d-flex justify-content-end gap-2 py-3">
+                    <a th:href="${laSua} ? @{/kho/vat-tu/{ma}(ma=${vatTu.maVatTu})} : @{/kho}" class="btn btn-light">Hủy</a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg me-1"></i><span th:text="${laSua} ? 'Lưu thay đổi' : 'Lưu'">Lưu</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>

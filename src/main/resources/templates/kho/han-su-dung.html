@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout('Hạn sử dụng vật tư', ~{::main})}" lang="vi">
+<body>
+<main>
+    <div th:replace="~{fragments/kho :: dieuHuong('han-su-dung', ${canhBao})}"></div>
+
+    <!-- UC34: lọc theo tình trạng hạn sử dụng -->
+    <div class="nk-toolbar">
+        <div class="btn-group flex-wrap" role="group" aria-label="Lọc theo tình trạng">
+            <a th:each="l : ${cacLoc}" class="btn" th:href="@{/kho/han-su-dung(loc=${l.name()})}"
+               th:classappend="${l == loc} ? 'btn-primary' : 'btn-outline-secondary'">
+                <span th:text="${l.nhan}">Lọc</span>
+                <span class="badge rounded-pill text-bg-light ms-1" th:if="${l.name() == 'SAP_HET_HAN' and canhBao.loSapHetHan > 0}"
+                      th:text="${canhBao.loSapHetHan}">1</span>
+                <span class="badge rounded-pill text-bg-light ms-1" th:if="${l.name() == 'CAN_THANH_LY' and canhBao.loCanThanhLy > 0}"
+                      th:text="${canhBao.loCanThanhLy}">1</span>
+            </a>
+        </div>
+        <span class="small text-secondary">Sắp hết hạn: còn ≤ <span th:text="${T(com.nhom8.nhakhoa.entity.PhieuNhapKho).SO_NGAY_CANH_BAO}">30</span> ngày</span>
+    </div>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                <tr>
+                    <th>Lô</th>
+                    <th>Vật tư</th>
+                    <th class="text-end">Còn lại / nhập</th>
+                    <th>Hạn sử dụng</th>
+                    <th>Tình trạng</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="lo : ${cacLo}" th:with="vt=${lo.phieu.vatTu}"
+                    th:classappend="${lo.canThanhLy()} ? 'nk-dong-het-han' : (${lo.sapHetHan()} ? 'nk-dong-canh-bao')">
+                    <td>
+                        <div class="fw-semibold" th:text="${lo.phieu.maPhieu}">PN0010</div>
+                        <div class="small text-secondary" th:text="|Nhập ${#temporals.format(lo.phieu.ngayLap, 'dd/MM/yyyy')}|">Nhập</div>
+                    </td>
+                    <td>
+                        <a class="fw-semibold text-decoration-none text-body" th:href="@{/kho/vat-tu/{ma}(ma=${vt.maVatTu})}"
+                           th:text="${vt.tenVatTu}">Thuốc tẩy trắng 35%</a>
+                        <div class="small text-secondary" th:text="|${vt.maVatTu} · ${vt.loaiVatTu}|">VT0009</div>
+                    </td>
+                    <td class="text-end">
+                        <span class="fw-bold" th:text="${lo.conLai}">4</span>
+                        <span class="text-secondary" th:text="|/ ${lo.phieu.soLuong} ${#strings.toLowerCase(vt.donViTinh)}|">/ 4 bộ</span>
+                    </td>
+                    <td>
+                        <div th:text="${#temporals.format(lo.phieu.hanSuDung, 'dd/MM/yyyy')}">09/12/2026</div>
+                        <div class="small" th:classappend="${lo.soNgay < 0} ? 'text-danger' : (${lo.sapHetHan()} ? 'text-warning-emphasis' : 'text-secondary')"
+                             th:text="${lo.soNgay < 0} ? |Quá hạn ${-lo.soNgay} ngày| : (${lo.soNgay == 0} ? 'Hết hạn hôm nay' : |Còn ${lo.soNgay} ngày|)">Còn 20 ngày</div>
+                    </td>
+                    <td>
+                        <span th:replace="~{fragments/ui :: badge(${lo.tinhTrang})}"></span>
+                        <span class="badge badge-soft-danger" th:if="${lo.canThanhLy()}">Cần thanh lý</span>
+                        <span class="badge badge-soft-secondary" th:if="${lo.conLai == 0}">Đã xuất hết</span>
+                    </td>
+                    <td class="text-end">
+                        <a class="btn btn-sm btn-outline-danger" th:if="${lo.canThanhLy()}"
+                           th:href="@{/kho/xuat(vatTu=${vt.maVatTu}, soLuong=${lo.conLai}, lyDo='Thanh lý')}">
+                            <i class="bi bi-trash3 me-1"></i>Thanh lý
+                        </a>
+                        <a class="btn btn-sm btn-outline-primary" th:if="${lo.sapHetHan()}"
+                           th:href="@{/kho/xuat(vatTu=${vt.maVatTu})}">Ưu tiên xuất</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <th:block th:if="${#lists.isEmpty(cacLo)}">
+            <div th:replace="~{fragments/ui :: trong('bi-check2-circle', 'Không có lô nào ở tình trạng này')}"></div>
+        </th:block>
+    </div>
+</main>
+</body>
+</html>

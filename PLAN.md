@@ -97,13 +97,13 @@ Nguồn yêu cầu: `UML_QuanLyPhongKhamNhaKhoa_ĐHKH.docx` (37 use case, 16 b�
 - [x] Unit test: tính còn nợ, chặn trả vượt, chặn hủy khi đã có thanh toán, chuyển trạng thái hóa đơn
 
 ## Giai đoạn 9 — Kho vật tư (UC29–34)
-- [ ] Thêm / cập nhật vật tư (kiểm tra trùng)
-- [ ] Phiếu nhập (UC31): mỗi phiếu nhập là một lô, có hạn sử dụng; cộng tồn
-- [ ] Phiếu xuất (UC32): bắt buộc lý do, không xuất vượt tồn khả dụng; trừ tồn
-- [ ] Tồn kho (UC33): lọc theo loại, highlight dưới mức tối thiểu
-- [ ] Hạn sử dụng (UC34): sắp hết hạn / đã hết hạn / cần thanh lý
-- [ ] Badge cảnh báo kho trên dashboard
-- [ ] Unit test: cập nhật tồn khi nhập/xuất, chặn xuất vượt
+- [x] Thêm / cập nhật vật tư (kiểm tra trùng)
+- [x] Phiếu nhập (UC31): mỗi phiếu nhập là một lô, có hạn sử dụng; cộng tồn
+- [x] Phiếu xuất (UC32): bắt buộc lý do, không xuất vượt tồn khả dụng; trừ tồn
+- [x] Tồn kho (UC33): lọc theo loại, highlight dưới mức tối thiểu
+- [x] Hạn sử dụng (UC34): sắp hết hạn / đã hết hạn / cần thanh lý
+- [x] Badge cảnh báo kho trên dashboard
+- [x] Unit test: cập nhật tồn khi nhập/xuất, chặn xuất vượt
 
 ## Giai đoạn 10 — Hoàn thiện
 - [ ] Dashboard theo vai trò (lịch hôm nay, yêu cầu chờ xác nhận, hóa đơn còn nợ, cảnh báo kho)

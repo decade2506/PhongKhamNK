@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout('Chi tiết vật tư', ~{::main})}" lang="vi">
+<body>
+<main th:with="vt=${ton.vatTu}, muc=${ton.mucTon()}">
+    <a th:href="@{/kho}" class="text-decoration-none small d-inline-flex align-items-center gap-1 mb-3">
+        <i class="bi bi-arrow-left"></i> Tồn kho
+    </a>
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+                <div>
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <h2 class="h5 fw-bold mb-0" th:text="${vt.tenVatTu}">Găng tay y tế</h2>
+                        <span th:replace="~{fragments/ui :: badge(${muc})}"></span>
+                    </div>
+                    <div class="small text-secondary" th:text="|${vt.maVatTu} · ${vt.loaiVatTu} · Đơn vị: ${vt.donViTinh}|">VT0001</div>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-light border" th:href="@{/kho/vat-tu/{ma}/sua(ma=${vt.maVatTu})}"><i class="bi bi-pencil me-1"></i>Cập nhật</a>
+                    <a class="btn btn-outline-primary" th:href="@{/kho/xuat(vatTu=${vt.maVatTu})}"><i class="bi bi-box-arrow-up me-1"></i>Xuất kho</a>
+                    <a class="btn btn-primary" th:href="@{/kho/nhap(vatTu=${vt.maVatTu})}"><i class="bi bi-box-arrow-in-down me-1"></i>Nhập kho</a>
+                </div>
+            </div>
+            <div class="row g-3 mt-1 text-center">
+                <div class="col-6 col-md-3">
+                    <div class="nk-so-lieu-nhan">Tồn kho</div>
+                    <div class="nk-so-lieu-so" th:text="${vt.soLuongTon}">25</div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="nk-so-lieu-nhan">Khả dụng</div>
+                    <div class="nk-so-lieu-so" th:classappend="${ton.khaDung() < vt.soLuongTon} ? 'text-danger'" th:text="${ton.khaDung()}">25</div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="nk-so-lieu-nhan">Mức tối thiểu</div>
+                    <div class="nk-so-lieu-so text-secondary" th:text="${vt.mucTonToiThieu}">10</div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="nk-so-lieu-nhan">Lô còn hàng</div>
+                    <div class="nk-so-lieu-so text-secondary" th:text="${#lists.size(ton.loConHang())}">1</div>
+                </div>
+            </div>
+            <div class="alert alert-danger d-flex gap-2 mt-3 mb-0 py-2" th:if="${ton.hetHan() > 0}">
+                <i class="bi bi-exclamation-octagon-fill mt-1"></i>
+                <div>
+                    <span th:text="|${ton.hetHan()} ${#strings.toLowerCase(vt.donViTinh)} thuộc lô đã hết hạn|">4 bộ thuộc lô đã hết hạn</span>,
+                    không tính vào tồn khả dụng và chỉ xuất được để thanh lý.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <!-- UC34: các lô còn hàng -->
+        <div class="col-xl-5">
+            <div class="card">
+                <div class="card-header"><i class="bi bi-stack me-2"></i>Lô còn hàng</div>
+                <ul class="list-group list-group-flush" th:unless="${#lists.isEmpty(ton.loConHang())}">
+                    <li class="list-group-item d-flex justify-content-between align-items-center gap-2" th:each="lo : ${ton.loConHang()}">
+                        <div>
+                            <div class="fw-semibold" th:text="|Lô ${lo.phieu.maPhieu}|">Lô PN0001</div>
+                            <div class="small text-secondary">
+                                Nhập <span th:text="${#temporals.format(lo.phieu.ngayLap, 'dd/MM/yyyy')}">01/12/2026</span>
+                                <th:block th:if="${lo.phieu.hanSuDung}">· HSD <span th:text="${#temporals.format(lo.phieu.hanSuDung, 'dd/MM/yyyy')}">01/12/2027</span></th:block>
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            <div class="fw-bold" th:text="|${lo.conLai}/${lo.phieu.soLuong}|">25/30</div>
+                            <span th:replace="~{fragments/ui :: badge(${lo.tinhTrang})}"></span>
+                        </div>
+                    </li>
+                </ul>
+                <th:block th:if="${#lists.isEmpty(ton.loConHang())}">
+                    <div th:replace="~{fragments/ui :: trong('bi-inbox', 'Kho đang hết vật tư này')}"></div>
+                </th:block>
+            </div>
+        </div>
+
+        <!-- Lịch sử nhập / xuất -->
+        <div class="col-xl-7">
+            <div class="card">
+                <div class="card-header"><i class="bi bi-clock-history me-2"></i>Lịch sử nhập xuất</div>
+                <div class="table-responsive" th:unless="${#lists.isEmpty(lichSu)}">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                        <tr><th>Phiếu</th><th>Ngày</th><th class="text-end">Số lượng</th><th>Chi tiết</th><th>Người lập</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="p : ${lichSu}" th:with="laNhap=${p.loaiPhieu == 'Nhập'}">
+                            <td>
+                                <span class="badge" th:classappend="${laNhap} ? 'badge-soft-success' : 'badge-soft-primary'"
+                                      th:text="${p.loaiPhieu}">Nhập</span>
+                                <span class="small text-secondary ms-1" th:text="${p.maPhieu}">PN0001</span>
+                            </td>
+                            <td th:text="${#temporals.format(p.ngayLap, 'dd/MM/yyyy')}">01/12/2026</td>
+                            <td class="text-end fw-semibold" th:classappend="${laNhap} ? 'text-success'"
+                                th:text="${laNhap} ? |+${p.soLuong}| : |−${p.soLuong}|">+30</td>
+                            <td class="small">
+                                <th:block th:if="${laNhap}">
+                                    <span th:if="${p.hanSuDung}" th:text="|HSD ${#temporals.format(p.hanSuDung, 'dd/MM/yyyy')}|">HSD</span>
+                                    <span th:unless="${p.hanSuDung}" class="text-secondary">Không có hạn</span>
+                                </th:block>
+                                <span th:unless="${laNhap}" th:text="${p.lyDoXuat}">Dùng cho điều trị</span>
+                            </td>
+                            <td class="small" th:text="${p.nguoiLap.hoTen}">Nhân viên</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <th:block th:if="${#lists.isEmpty(lichSu)}">
+                    <div th:replace="~{fragments/ui :: trong('bi-clock-history', 'Chưa có phiếu nhập xuất nào')}"></div>
+                </th:block>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

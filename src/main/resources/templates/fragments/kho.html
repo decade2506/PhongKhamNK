@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<body>
+
+<!-- Điều hướng giữa các màn hình kho: <div th:replace="~{fragments/kho :: dieuHuong('ton-kho', ${canhBao})}"></div> -->
+<div th:fragment="dieuHuong(dangMo, canhBao)" class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <ul class="nav nav-underline">
+        <li class="nav-item">
+            <a class="nav-link" th:classappend="${dangMo == 'ton-kho'} ? 'active'" th:href="@{/kho}">
+                <i class="bi bi-boxes me-1"></i>Tồn kho
+                <span class="badge rounded-pill text-bg-warning ms-1" th:if="${canhBao.hetHang + canhBao.duoiMuc > 0}"
+                      th:text="${canhBao.hetHang + canhBao.duoiMuc}">2</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" th:classappend="${dangMo == 'han-su-dung'} ? 'active'" th:href="@{/kho/han-su-dung}">
+                <i class="bi bi-hourglass-split me-1"></i>Hạn sử dụng
+                <span class="badge rounded-pill text-bg-danger ms-1" th:if="${canhBao.loSapHetHan + canhBao.loCanThanhLy > 0}"
+                      th:text="${canhBao.loSapHetHan + canhBao.loCanThanhLy}">2</span>
+            </a>
+        </li>
+    </ul>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-light border" th:href="@{/kho/vat-tu/them}"><i class="bi bi-plus-lg me-1"></i>Thêm vật tư</a>
+        <a class="btn btn-outline-primary" th:href="@{/kho/xuat}"><i class="bi bi-box-arrow-up me-1"></i>Xuất kho</a>
+        <a class="btn btn-primary" th:href="@{/kho/nhap}"><i class="bi bi-box-arrow-in-down me-1"></i>Nhập kho</a>
+    </div>
+</div>
+
+</body>
+</html>

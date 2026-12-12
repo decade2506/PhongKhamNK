@@ -37,6 +37,13 @@ public class GiaoDienHelper {
             Map.entry("CHUA_THANH_TOAN", "danger"),
             Map.entry("THANH_TOAN_MOT_PHAN", "warning"),
             Map.entry("DA_THANH_TOAN", "success"),
+            Map.entry("CON_HAN", "success"),
+            Map.entry("SAP_HET_HAN", "warning"),
+            Map.entry("DA_HET_HAN", "danger"),
+            Map.entry("KHONG_CO_HAN", "secondary"),
+            Map.entry("HET_HANG", "danger"),
+            Map.entry("DUOI_MUC", "warning"),
+            Map.entry("DU", "success"),
             Map.entry("QUAN_TRI", "danger"),
             Map.entry("NHAN_VIEN", "info"),
             Map.entry("BAC_SI", "primary")

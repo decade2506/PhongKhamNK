@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout('Nhập kho', ~{::main})}" lang="vi">
+<body>
+<main>
+    <a th:href="@{/kho}" class="text-decoration-none small d-inline-flex align-items-center gap-1 mb-3">
+        <i class="bi bi-arrow-left"></i> Tồn kho
+    </a>
+
+    <div class="row">
+        <div class="col-xl-8 col-xxl-7">
+            <!-- UC31: mỗi phiếu nhập là một lô có hạn sử dụng riêng -->
+            <form class="card" method="post" th:action="@{/kho/nhap}" th:object="${form}" novalidate>
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-box-arrow-in-down me-2"></i>Phiếu nhập kho</span>
+                    <span class="small text-secondary fw-normal">Mỗi phiếu nhập là một lô hàng</span>
+                </div>
+                <div class="card-body">
+                    <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger py-2">
+                        <div th:each="e : ${#fields.globalErrors()}" th:text="${e}">Lỗi</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="maVatTu" class="form-label"><span class="bat-buoc">Vật tư</span></label>
+                        <select class="form-select nk-chon-vat-tu" th:field="*{maVatTu}" th:errorclass="is-invalid">
+                            <option value="">-- Chọn vật tư --</option>
+                            <optgroup th:each="nhom : ${nhomTon}" th:label="${nhom.key}">
+                                <option th:each="t : ${nhom.value}" th:value="${t.vatTu.maVatTu}"
+                                        th:text="|${t.vatTu.tenVatTu} (${t.vatTu.maVatTu})|"
+                                        th:attr="data-ton=${t.vatTu.soLuongTon},data-dvt=${t.vatTu.donViTinh},data-toi-thieu=${t.vatTu.mucTonToiThieu}">Vật tư</option>
+                            </optgroup>
+                        </select>
+                        <div class="invalid-feedback" th:errors="*{maVatTu}">Lỗi</div>
+                        <div class="form-text" id="thongTinTon">&nbsp;</div>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label for="soLuong" class="form-label"><span class="bat-buoc">Số lượng nhập</span></label>
+                            <div class="input-group has-validation">
+                                <input type="number" class="form-control" th:field="*{soLuong}" th:errorclass="is-invalid" min="1" step="1">
+                                <span class="input-group-text nk-dvt">—</span>
+                                <div class="invalid-feedback" th:errors="*{soLuong}">Lỗi</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="ngayNhap" class="form-label"><span class="bat-buoc">Ngày nhập</span></label>
+                            <input type="date" class="form-control" th:field="*{ngayNhap}" th:errorclass="is-invalid"
+                                   th:max="${#temporals.format(#temporals.createToday(), 'yyyy-MM-dd')}">
+                            <div class="invalid-feedback" th:errors="*{ngayNhap}">Lỗi</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="hanSuDung" class="form-label">Hạn sử dụng</label>
+                            <input type="date" class="form-control" th:field="*{hanSuDung}" th:errorclass="is-invalid">
+                            <div class="invalid-feedback" th:errors="*{hanSuDung}">Lỗi</div>
+                            <div class="form-text">Để trống nếu vật tư không có hạn (dụng cụ...).</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent d-flex justify-content-end gap-2 py-3">
+                    <a th:href="@{/kho}" class="btn btn-light">Hủy</a>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Xác nhận nhập kho</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script th:src="@{/js/kho.js}" defer></script>
+</main>
+</body>
+</html>

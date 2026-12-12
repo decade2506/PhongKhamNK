@@ -592,3 +592,11 @@ tr.nk-mo > td { opacity: .55; }
 .nk-dong-huy .nk-tien-tong { text-decoration: line-through; }
 .nk-bang-chon tbody tr { cursor: pointer; }
 .nk-bang-chon label { cursor: pointer; }
+
+/* ----- Kho vật tư (giai đoạn 9) ----- */
+.nk-so-lieu-warning { border-left-color: var(--bs-warning); }
+a.nk-so-lieu { color: inherit; transition: box-shadow .15s; }
+a.nk-so-lieu:hover { box-shadow: 0 .25rem .75rem rgba(15, 23, 42, .08); }
+.nk-dong-canh-bao > td:first-child { box-shadow: inset 3px 0 0 var(--bs-warning); }
+.nk-dong-het-han > td:first-child { box-shadow: inset 3px 0 0 var(--bs-danger); }
+.nk-quick-badge { margin-left: auto; align-self: flex-start; }

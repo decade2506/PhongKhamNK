@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout('Xuất kho', ~{::main})}" lang="vi">
+<body>
+<main>
+    <a th:href="@{/kho}" class="text-decoration-none small d-inline-flex align-items-center gap-1 mb-3">
+        <i class="bi bi-arrow-left"></i> Tồn kho
+    </a>
+
+    <div class="row">
+        <div class="col-xl-8 col-xxl-7">
+            <!-- UC32: bắt buộc lý do, không xuất vượt tồn khả dụng -->
+            <form class="card" method="post" th:action="@{/kho/xuat}" th:object="${form}" novalidate>
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-box-arrow-up me-2"></i>Phiếu xuất kho</span>
+                    <span class="small text-secondary fw-normal"
+                          th:text="|Ngày xuất: ${#temporals.format(#temporals.createToday(), 'dd/MM/yyyy')}|">Ngày xuất</span>
+                </div>
+                <div class="card-body">
+                    <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger py-2">
+                        <div th:each="e : ${#fields.globalErrors()}" th:text="${e}">Lỗi</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="maVatTu" class="form-label"><span class="bat-buoc">Vật tư</span></label>
+                        <select class="form-select nk-chon-vat-tu" th:field="*{maVatTu}" th:errorclass="is-invalid">
+                            <option value="">-- Chọn vật tư --</option>
+                            <optgroup th:each="nhom : ${nhomTon}" th:label="${nhom.key}">
+                                <option th:each="t : ${nhom.value}" th:value="${t.vatTu.maVatTu}"
+                                        th:text="|${t.vatTu.tenVatTu} (tồn ${t.vatTu.soLuongTon})|"
+                                        th:attr="data-ton=${t.vatTu.soLuongTon},data-kha-dung=${t.khaDung()},data-dvt=${t.vatTu.donViTinh},data-toi-thieu=${t.vatTu.mucTonToiThieu}">Vật tư</option>
+                            </optgroup>
+                        </select>
+                        <div class="invalid-feedback" th:errors="*{maVatTu}">Lỗi</div>
+                        <div class="form-text" id="thongTinTon">&nbsp;</div>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label for="soLuong" class="form-label"><span class="bat-buoc">Số lượng xuất</span></label>
+                            <div class="input-group has-validation">
+                                <input type="number" class="form-control" th:field="*{soLuong}" th:errorclass="is-invalid" min="1" step="1">
+                                <span class="input-group-text nk-dvt">—</span>
+                                <div class="invalid-feedback" th:errors="*{soLuong}">Lỗi</div>
+                            </div>
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label d-block"><span class="bat-buoc">Lý do xuất</span></label>
+                            <div class="btn-group flex-wrap" role="group" aria-label="Lý do xuất">
+                                <th:block th:each="l, s : ${cacLyDo}">
+                                    <input type="radio" class="btn-check" th:field="*{lyDo}" th:value="${l}" th:id="|lyDo${s.index}|">
+                                    <label class="btn btn-outline-secondary" th:for="|lyDo${s.index}|" th:text="${l}">Lý do</label>
+                                </th:block>
+                            </div>
+                            <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('lyDo')}" th:errors="*{lyDo}">Lỗi</div>
+                        </div>
+                    </div>
+
+                    <div class="mt-3">
+                        <label for="ghiChu" class="form-label">Ghi chú</label>
+                        <input type="text" class="form-control" th:field="*{ghiChu}" th:errorclass="is-invalid" maxlength="200"
+                               placeholder="Ví dụ: ca trám răng BN0002, lô PN0010 hết hạn...">
+                        <div class="invalid-feedback" th:errors="*{ghiChu}">Lỗi</div>
+                        <div class="form-text">Bắt buộc khi chọn lý do "Khác".</div>
+                    </div>
+
+                    <div class="alert alert-light border small mt-3 mb-0">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Xuất dùng cho điều trị chỉ lấy từ các lô còn hạn (tồn khả dụng). Phần thuộc lô đã hết hạn chỉ xuất được với lý do "Thanh lý".
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent d-flex justify-content-end gap-2 py-3">
+                    <a th:href="@{/kho}" class="btn btn-light">Hủy</a>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Xác nhận xuất kho</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script th:src="@{/js/kho.js}" defer></script>
+</main>
+</body>
+</html>

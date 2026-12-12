@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout('Kho vật tư', ~{::main})}" lang="vi">
+<body>
+<main>
+    <div th:replace="~{fragments/kho :: dieuHuong('ton-kho', ${canhBao})}"></div>
+
+    <!-- Cảnh báo nhanh: bấm để lọc -->
+    <div class="row g-3 mb-3">
+        <div class="col-6 col-lg-3">
+            <a class="card nk-so-lieu nk-so-lieu-danger text-decoration-none" th:href="@{/kho(muc='HET_HANG')}">
+                <div class="card-body">
+                    <div class="nk-so-lieu-nhan"><i class="bi bi-x-octagon"></i> Hết hàng</div>
+                    <div class="nk-so-lieu-so" th:text="${canhBao.hetHang}">0</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-lg-3">
+            <a class="card nk-so-lieu nk-so-lieu-warning text-decoration-none" th:href="@{/kho(muc='DUOI_MUC')}">
+                <div class="card-body">
+                    <div class="nk-so-lieu-nhan"><i class="bi bi-arrow-down-circle"></i> Dưới mức tối thiểu</div>
+                    <div class="nk-so-lieu-so" th:text="${canhBao.duoiMuc}">2</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-lg-3">
+            <a class="card nk-so-lieu nk-so-lieu-warning text-decoration-none" th:href="@{/kho/han-su-dung(loc='SAP_HET_HAN')}">
+                <div class="card-body">
+                    <div class="nk-so-lieu-nhan"><i class="bi bi-hourglass-split"></i> Lô sắp hết hạn</div>
+                    <div class="nk-so-lieu-so" th:text="${canhBao.loSapHetHan}">1</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-lg-3">
+            <a class="card nk-so-lieu nk-so-lieu-danger text-decoration-none" th:href="@{/kho/han-su-dung(loc='CAN_THANH_LY')}">
+                <div class="card-body">
+                    <div class="nk-so-lieu-nhan"><i class="bi bi-trash3"></i> Lô cần thanh lý</div>
+                    <div class="nk-so-lieu-so" th:text="${canhBao.loCanThanhLy}">1</div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- UC33: tìm theo mã / tên, lọc theo loại và mức tồn -->
+    <form class="nk-toolbar" method="get" th:action="@{/kho}">
+        <div class="d-flex flex-wrap gap-2 flex-grow-1">
+            <div class="nk-search">
+                <i class="bi bi-search"></i>
+                <input type="search" class="form-control" name="tuKhoa" th:value="${tuKhoa}" placeholder="Mã hoặc tên vật tư" aria-label="Từ khóa">
+            </div>
+            <select class="form-select w-auto" name="loai" aria-label="Loại vật tư" onchange="this.form.submit()">
+                <option value="">Mọi loại</option>
+                <option th:each="l : ${cacLoai}" th:value="${l}" th:text="${l}" th:selected="${l == loai}">Loại</option>
+            </select>
+            <select class="form-select w-auto" name="muc" aria-label="Mức tồn" onchange="this.form.submit()">
+                <option value="">Mọi mức tồn</option>
+                <option value="DUOI_MUC" th:selected="${muc?.name() == 'DUOI_MUC'}">Dưới mức tối thiểu</option>
+                <option value="HET_HANG" th:selected="${muc?.name() == 'HET_HANG'}">Hết hàng</option>
+                <option value="DU" th:selected="${muc?.name() == 'DU'}">Đủ hàng</option>
+            </select>
+            <button class="btn btn-outline-secondary" type="submit"><i class="bi bi-funnel"></i> Lọc</button>
+            <a class="btn btn-link text-secondary" th:href="@{/kho}"
+               th:if="${tuKhoa != null and !tuKhoa.isBlank() or loai != null and !loai.isBlank() or muc != null}">Bỏ lọc</a>
+        </div>
+    </form>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                <tr>
+                    <th>Vật tư</th>
+                    <th>Loại</th>
+                    <th class="text-end">Tồn kho</th>
+                    <th class="text-end">Tối thiểu</th>
+                    <th style="min-width: 140px">Mức tồn</th>
+                    <th>Hạn sử dụng</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="t : ${dsTon}" th:with="vt=${t.vatTu}, muc=${t.mucTon()}"
+                    th:classappend="${muc.name() != 'DU'} ? 'nk-dong-canh-bao'">
+                    <td>
+                        <a class="fw-semibold text-decoration-none text-body" th:href="@{/kho/vat-tu/{ma}(ma=${vt.maVatTu})}"
+                           th:text="${vt.tenVatTu}">Găng tay y tế</a>
+                        <div class="small text-secondary" th:text="|${vt.maVatTu} · ${vt.donViTinh}|">VT0001 · Hộp</div>
+                    </td>
+                    <td th:text="${vt.loaiVatTu}">Vật tư tiêu hao</td>
+                    <td class="text-end">
+                        <span class="fw-bold fs-6" th:text="${vt.soLuongTon}">25</span>
+                        <div class="small text-danger" th:if="${t.hetHan() > 0}" th:text="|${t.khaDung()} khả dụng|">0 khả dụng</div>
+                    </td>
+                    <td class="text-end text-secondary" th:text="${vt.mucTonToiThieu}">10</td>
+                    <td>
+                        <span th:replace="~{fragments/ui :: badge(${muc})}"></span>
+                        <div class="progress mt-1" style="height: 4px"
+                             th:with="pt=${vt.mucTonToiThieu == 0 ? 100 : T(java.lang.Math).min(100, vt.soLuongTon * 100 / (vt.mucTonToiThieu * 2))}">
+                            <div class="progress-bar"
+                                 th:classappend="${muc.name() == 'DU'} ? 'bg-success' : (${muc.name() == 'HET_HANG'} ? 'bg-danger' : 'bg-warning')"
+                                 th:style="|width: ${pt}%|"></div>
+                        </div>
+                    </td>
+                    <td class="small">
+                        <span th:if="${t.hetHan() > 0}" class="text-danger d-block">
+                            <i class="bi bi-exclamation-octagon-fill me-1"></i><span th:text="|${t.hetHan()} đã hết hạn|">4 đã hết hạn</span>
+                        </span>
+                        <span th:if="${t.sapHetHan() > 0}" class="text-warning-emphasis d-block">
+                            <i class="bi bi-hourglass-split me-1"></i><span th:text="|${t.sapHetHan()} sắp hết hạn|">80 sắp hết hạn</span>
+                        </span>
+                        <span th:if="${t.hetHan() == 0 and t.sapHetHan() == 0}" class="text-secondary">—</span>
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-light" th:href="@{/kho/nhap(vatTu=${vt.maVatTu})}" title="Nhập kho"><i class="bi bi-box-arrow-in-down"></i></a>
+                        <a class="btn btn-sm btn-light" th:href="@{/kho/xuat(vatTu=${vt.maVatTu})}" title="Xuất kho"><i class="bi bi-box-arrow-up"></i></a>
+                        <a class="btn btn-sm btn-light" th:href="@{/kho/vat-tu/{ma}(ma=${vt.maVatTu})}">Xem</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <th:block th:if="${#lists.isEmpty(dsTon)}">
+            <div th:replace="~{fragments/ui :: trong('bi-box-seam', 'Không tìm thấy vật tư phù hợp')}"></div>
+        </th:block>
+        <div class="px-3 py-3 border-top small text-secondary" th:unless="${#lists.isEmpty(dsTon)}"
+             th:text="|${#lists.size(dsTon)} vật tư|">10 vật tư</div>
+    </div>
+</main>
+</body>
+</html>

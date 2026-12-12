@@ -600,3 +600,23 @@ a.nk-so-lieu:hover { box-shadow: 0 .25rem .75rem rgba(15, 23, 42, .08); }
 .nk-dong-canh-bao > td:first-child { box-shadow: inset 3px 0 0 var(--bs-warning); }
 .nk-dong-het-han > td:first-child { box-shadow: inset 3px 0 0 var(--bs-danger); }
 .nk-quick-badge { margin-left: auto; align-self: flex-start; }
+
+/* ----- Trang chủ (giai đoạn 10) ----- */
+.nk-gio { min-width: 3.25rem; font-variant-numeric: tabular-nums; color: var(--bs-primary); }
+.nk-cat-linh { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ----- Điện thoại (< 576px) ----- */
+@media (max-width: 575.98px) {
+    /* Trang đặt lịch công khai: bớt khoảng đệm để form rộng hơn */
+    .nk-cong-khai .card-body.p-4, .nk-cong-khai .card-header.p-4, .nk-cong-khai .card-footer.p-4 {
+        padding: 1.1rem !important;
+    }
+    .nk-cong-khai .card-footer.pt-0 { padding-top: 0 !important; }
+    .nk-cong-khai-body { padding-top: .5rem; }
+    /* Thanh công cụ: ô tìm kiếm và khoảng ngày chiếm cả dòng */
+    .nk-search { min-width: 0; flex-basis: 100%; max-width: none; }
+    .nk-toolbar .input-group { width: 100% !important; }
+    .nk-toolbar .input-group .form-control { min-width: 0; }
+    .nk-so-lieu-so { font-size: 1.2rem; }
+    .nk-welcome h2 { font-size: 1.2rem; }
+}

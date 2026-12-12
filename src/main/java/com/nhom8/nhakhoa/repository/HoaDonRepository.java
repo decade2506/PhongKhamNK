@@ -11,6 +11,7 @@ import org.springframework.data.repository.query.Param;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -61,4 +62,10 @@ public interface HoaDonRepository extends JpaRepository<HoaDon, String> {
                                @Param("tu") LocalDateTime tu, @Param("den") LocalDateTime den);
 
     long countByTrangThai(TrangThaiHoaDon trangThai);
+
+    /** Hóa đơn còn nợ lâu nhất trước (trang chủ nhân viên). */
+    @EntityGraph(attributePaths = {"benhNhan"})
+    List<HoaDon> findTop5ByTrangThaiInOrderByNgayLapAsc(Collection<TrangThaiHoaDon> trangThais);
+
+    long countByTrangThaiIn(Collection<TrangThaiHoaDon> trangThais);
 }

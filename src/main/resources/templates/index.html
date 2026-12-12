@@ -10,27 +10,143 @@
         <p th:text="'Bạn đang đăng nhập với vai trò ' + ${@ui.nhan(#authentication.principal.vaiTro)} + '.'">Vai trò</p>
     </section>
 
-    <!-- Cảnh báo kho cho nhân viên (UC33, UC34) -->
-    <div class="card border-warning-subtle mb-4" th:if="${canhBaoKho != null and canhBaoKho.tong() > 0}">
-        <div class="card-body d-flex flex-wrap align-items-center gap-3">
-            <span class="nk-quick-icon text-warning-emphasis"><i class="bi bi-exclamation-triangle"></i></span>
-            <strong class="me-2">Cảnh báo kho vật tư</strong>
-            <a class="badge badge-soft-danger text-decoration-none fs-6 fw-medium" th:if="${canhBaoKho.hetHang > 0}"
-               th:href="@{/kho(muc='HET_HANG')}" th:text="|${canhBaoKho.hetHang} hết hàng|">1 hết hàng</a>
-            <a class="badge badge-soft-warning text-decoration-none fs-6 fw-medium" th:if="${canhBaoKho.duoiMuc > 0}"
-               th:href="@{/kho(muc='DUOI_MUC')}" th:text="|${canhBaoKho.duoiMuc} dưới mức tối thiểu|">2 dưới mức</a>
-            <a class="badge badge-soft-warning text-decoration-none fs-6 fw-medium" th:if="${canhBaoKho.loSapHetHan > 0}"
-               th:href="@{/kho/han-su-dung(loc='SAP_HET_HAN')}" th:text="|${canhBaoKho.loSapHetHan} lô sắp hết hạn|">1 lô</a>
-            <a class="badge badge-soft-danger text-decoration-none fs-6 fw-medium" th:if="${canhBaoKho.loCanThanhLy > 0}"
-               th:href="@{/kho/han-su-dung(loc='CAN_THANH_LY')}" th:text="|${canhBaoKho.loCanThanhLy} lô cần thanh lý|">1 lô</a>
+    <!-- ===================== Nhân viên phòng khám ===================== -->
+    <th:block th:if="${nv != null}">
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-xl-3">
+                <a class="card nk-so-lieu text-decoration-none h-100" th:href="@{/lich-hen(tuNgay=${#temporals.createToday()}, denNgay=${#temporals.createToday()})}">
+                    <div class="card-body">
+                        <div class="nk-so-lieu-nhan"><i class="bi bi-calendar-event"></i> Lịch hẹn hôm nay</div>
+                        <div class="nk-so-lieu-so" th:text="${#lists.size(nv.lichHomNay)}">5</div>
+                        <div class="small text-secondary" th:text="|${nv.soDaXacNhanHomNay()} đã xác nhận|">4 đã xác nhận</div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-xl-3">
+                <a class="card nk-so-lieu text-decoration-none h-100" th:href="@{/lich-hen(trangThai='CHO_XAC_NHAN')}"
+                   th:classappend="${nv.soChoXacNhan > 0} ? 'nk-so-lieu-warning'">
+                    <div class="card-body">
+                        <div class="nk-so-lieu-nhan"><i class="bi bi-hourglass-split"></i> Chờ xác nhận</div>
+                        <div class="nk-so-lieu-so" th:text="${nv.soChoXacNhan}">2</div>
+                        <div class="small text-secondary">Gồm yêu cầu đặt lịch trực tuyến</div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-xl-3">
+                <a class="card nk-so-lieu text-decoration-none h-100" th:href="@{/hoa-don(trangThai='THANH_TOAN_MOT_PHAN')}"
+                   th:classappend="${nv.soHoaDonConNo > 0} ? 'nk-so-lieu-danger'">
+                    <div class="card-body">
+                        <div class="nk-so-lieu-nhan"><i class="bi bi-receipt"></i> Hóa đơn còn nợ</div>
+                        <div class="nk-so-lieu-so" th:text="${nv.soHoaDonConNo}">1</div>
+                        <div class="small text-secondary" th:text="|Còn phải thu ${@ui.tien(nv.tongConNo)}|">600.000 ₫</div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-xl-3">
+                <a class="card nk-so-lieu text-decoration-none h-100" th:href="@{/kho}"
+                   th:classappend="${nv.kho.tong() > 0} ? 'nk-so-lieu-danger'">
+                    <div class="card-body">
+                        <div class="nk-so-lieu-nhan"><i class="bi bi-box-seam"></i> Cảnh báo kho</div>
+                        <div class="nk-so-lieu-so" th:text="${nv.kho.tong()}">4</div>
+                        <div class="small text-secondary">Hết hàng, dưới mức, hạn sử dụng</div>
+                    </div>
+                </a>
+            </div>
         </div>
-    </div>
 
-    <h2 class="h6 fw-bold text-secondary text-uppercase mb-3">Truy cập nhanh</h2>
-    <div class="row g-3">
+        <div class="row g-3 mb-4">
+            <!-- Lịch hẹn hôm nay -->
+            <div class="col-xl-7">
+                <div class="card h-100">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-calendar-day me-2"></i>Lịch hẹn hôm nay</span>
+                        <a class="small" th:href="@{/lich-hen/tao}">Tạo lịch hẹn</a>
+                    </div>
+                    <ul class="list-group list-group-flush" th:unless="${#lists.isEmpty(nv.lichHomNay)}">
+                        <li class="list-group-item d-flex align-items-center gap-3" th:each="lh : ${nv.lichHomNay}">
+                            <span class="fw-bold nk-gio" th:text="${#temporals.format(lh.ngayGioHen, 'HH:mm')}">08:30</span>
+                            <div class="flex-grow-1 nk-cat-linh">
+                                <a class="fw-semibold text-decoration-none text-body" th:href="@{/lich-hen/{ma}(ma=${lh.maLichHen})}"
+                                   th:text="${lh.tenHienThi()}">Họ tên</a>
+                                <div class="small text-secondary nk-cat-linh">
+                                    <span th:text="${lh.bacSi != null} ? |BS. ${lh.bacSi.hoTen}| : 'Chưa phân bác sĩ'">BS</span>
+                                    <span th:if="${lh.lyDoKham}" th:text="|· ${lh.lyDoKham}|">· Lý do</span>
+                                </div>
+                            </div>
+                            <span th:replace="~{fragments/ui :: badge(${lh.trangThai})}"></span>
+                        </li>
+                    </ul>
+                    <th:block th:if="${#lists.isEmpty(nv.lichHomNay)}">
+                        <div th:replace="~{fragments/ui :: trong('bi-calendar', 'Hôm nay chưa có lịch hẹn')}"></div>
+                    </th:block>
+                </div>
+            </div>
 
-        <!-- Nhân viên phòng khám -->
-        <th:block sec:authorize="hasRole('NHAN_VIEN')">
+            <div class="col-xl-5 d-flex flex-column gap-3">
+                <!-- Yêu cầu chờ xác nhận -->
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-hourglass-split me-2"></i>Chờ xác nhận</span>
+                        <a class="small" th:href="@{/lich-hen(trangThai='CHO_XAC_NHAN')}" th:if="${nv.soChoXacNhan > 0}">Xem tất cả</a>
+                    </div>
+                    <ul class="list-group list-group-flush" th:unless="${#lists.isEmpty(nv.choXacNhan)}">
+                        <li class="list-group-item d-flex justify-content-between align-items-center gap-2" th:each="lh : ${nv.choXacNhan}">
+                            <div class="nk-cat-linh">
+                                <div class="fw-semibold nk-cat-linh" th:text="${lh.tenHienThi()}">Họ tên</div>
+                                <div class="small text-secondary">
+                                    <span th:text="${#temporals.format(lh.ngayGioHen, 'HH:mm dd/MM')}">09:00 14/12</span>
+                                    · <span th:text="${@ui.nhan(lh.nguon)}">Trực tuyến</span>
+                                </div>
+                            </div>
+                            <a class="btn btn-sm btn-outline-primary text-nowrap" th:href="@{/lich-hen/{ma}(ma=${lh.maLichHen})}">Xử lý</a>
+                        </li>
+                    </ul>
+                    <th:block th:if="${#lists.isEmpty(nv.choXacNhan)}">
+                        <div th:replace="~{fragments/ui :: trong('bi-check2-all', 'Không có yêu cầu nào đang chờ')}"></div>
+                    </th:block>
+                </div>
+
+                <!-- Hóa đơn còn nợ -->
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-receipt me-2"></i>Hóa đơn còn nợ</span>
+                        <a class="small" th:href="@{/hoa-don/lap}" th:if="${nv.soBenhNhanChoLapHoaDon > 0}"
+                           th:text="|${nv.soBenhNhanChoLapHoaDon} bệnh nhân chờ lập hóa đơn|">1 bệnh nhân chờ lập</a>
+                    </div>
+                    <ul class="list-group list-group-flush" th:unless="${#lists.isEmpty(nv.hoaDonConNo)}">
+                        <li class="list-group-item d-flex justify-content-between align-items-center gap-2" th:each="hd : ${nv.hoaDonConNo}">
+                            <div class="nk-cat-linh">
+                                <a class="fw-semibold text-decoration-none" th:href="@{/hoa-don/{ma}(ma=${hd.maHoaDon})}" th:text="${hd.maHoaDon}">HD0002</a>
+                                <span class="small text-secondary" th:text="|· ${hd.benhNhan.hoTen}|">· Họ tên</span>
+                            </div>
+                            <span class="fw-semibold text-danger text-nowrap" th:text="${@ui.tien(hd.tinhSoTienConLai())}">600.000 ₫</span>
+                        </li>
+                    </ul>
+                    <th:block th:if="${#lists.isEmpty(nv.hoaDonConNo)}">
+                        <div th:replace="~{fragments/ui :: trong('bi-check2-all', 'Không có hóa đơn còn nợ')}"></div>
+                    </th:block>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cảnh báo kho (UC33, UC34) -->
+        <div class="card border-warning-subtle mb-4" th:if="${nv.kho.tong() > 0}">
+            <div class="card-body d-flex flex-wrap align-items-center gap-3">
+                <span class="nk-quick-icon text-warning-emphasis"><i class="bi bi-exclamation-triangle"></i></span>
+                <strong class="me-2">Cảnh báo kho vật tư</strong>
+                <a class="badge badge-soft-danger text-decoration-none fs-6 fw-medium" th:if="${nv.kho.hetHang > 0}"
+                   th:href="@{/kho(muc='HET_HANG')}" th:text="|${nv.kho.hetHang} hết hàng|">1 hết hàng</a>
+                <a class="badge badge-soft-warning text-decoration-none fs-6 fw-medium" th:if="${nv.kho.duoiMuc > 0}"
+                   th:href="@{/kho(muc='DUOI_MUC')}" th:text="|${nv.kho.duoiMuc} dưới mức tối thiểu|">2 dưới mức</a>
+                <a class="badge badge-soft-warning text-decoration-none fs-6 fw-medium" th:if="${nv.kho.loSapHetHan > 0}"
+                   th:href="@{/kho/han-su-dung(loc='SAP_HET_HAN')}" th:text="|${nv.kho.loSapHetHan} lô sắp hết hạn|">1 lô</a>
+                <a class="badge badge-soft-danger text-decoration-none fs-6 fw-medium" th:if="${nv.kho.loCanThanhLy > 0}"
+                   th:href="@{/kho/han-su-dung(loc='CAN_THANH_LY')}" th:text="|${nv.kho.loCanThanhLy} lô cần thanh lý|">1 lô</a>
+            </div>
+        </div>
+
+        <h2 class="h6 fw-bold text-secondary text-uppercase mb-3">Truy cập nhanh</h2>
+        <div class="row g-3">
             <div class="col-sm-6 col-xl-4">
                 <a class="nk-quick" th:href="@{/benh-nhan/them}">
                     <span class="nk-quick-icon"><i class="bi bi-person-plus"></i></span>
@@ -44,23 +160,23 @@
                 </a>
             </div>
             <div class="col-sm-6 col-xl-4">
-                <a class="nk-quick" th:href="@{/lich-hen(trangThai='CHO_XAC_NHAN')}">
-                    <span class="nk-quick-icon"><i class="bi bi-hourglass-split"></i></span>
-                    <span><strong>Lịch chờ xác nhận</strong><span>Gồm yêu cầu đặt lịch trực tuyến</span></span>
-                </a>
-            </div>
-            <div class="col-sm-6 col-xl-4">
                 <a class="nk-quick" th:href="@{/hoa-don/lap}">
                     <span class="nk-quick-icon"><i class="bi bi-receipt"></i></span>
                     <span><strong>Lập hóa đơn</strong><span>Từ các dịch vụ đã thực hiện</span></span>
                 </a>
             </div>
             <div class="col-sm-6 col-xl-4">
+                <a class="nk-quick" th:href="@{/kho/nhap}">
+                    <span class="nk-quick-icon"><i class="bi bi-box-arrow-in-down"></i></span>
+                    <span><strong>Nhập kho</strong><span>Ghi nhận lô vật tư mới về</span></span>
+                </a>
+            </div>
+            <div class="col-sm-6 col-xl-4">
                 <a class="nk-quick" th:href="@{/kho}">
                     <span class="nk-quick-icon"><i class="bi bi-box-seam"></i></span>
                     <span><strong>Kho vật tư</strong><span>Tồn kho, nhập xuất, hạn sử dụng</span></span>
-                    <span class="badge rounded-pill text-bg-danger nk-quick-badge" th:if="${canhBaoKho != null and canhBaoKho.tong() > 0}"
-                          th:text="${canhBaoKho.tong()}" title="Cảnh báo kho">3</span>
+                    <span class="badge rounded-pill text-bg-danger nk-quick-badge" th:if="${nv.kho.tong() > 0}"
+                          th:text="${nv.kho.tong()}" title="Cảnh báo kho">3</span>
                 </a>
             </div>
             <div class="col-sm-6 col-xl-4">
@@ -69,52 +185,174 @@
                     <span><strong>Dịch vụ &amp; bảng giá</strong><span>Thêm, cập nhật, ngưng dịch vụ</span></span>
                 </a>
             </div>
-        </th:block>
+        </div>
+    </th:block>
 
-        <!-- Bác sĩ -->
-        <th:block sec:authorize="hasRole('BAC_SI')">
-            <div class="col-sm-6 col-xl-4">
-                <a class="nk-quick" th:href="@{/kham}">
-                    <span class="nk-quick-icon"><i class="bi bi-clipboard2-pulse"></i></span>
-                    <span><strong>Bệnh nhân hôm nay</strong><span>Lịch hẹn đã xác nhận trong ngày</span></span>
+    <!-- ===================== Bác sĩ ===================== -->
+    <th:block th:if="${bs != null}">
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <a class="card nk-so-lieu text-decoration-none h-100" th:href="@{/lich-lam-viec}">
+                    <div class="card-body">
+                        <div class="nk-so-lieu-nhan"><i class="bi bi-clock"></i> Ca làm việc hôm nay</div>
+                        <div class="nk-so-lieu-so fs-5" th:if="${#lists.isEmpty(bs.caHomNay)}">Không có ca</div>
+                        <div class="nk-so-lieu-so fs-5" th:each="ca : ${bs.caHomNay}"
+                             th:text="|${#temporals.format(ca.gioBatDau, 'HH:mm')} – ${#temporals.format(ca.gioKetThuc, 'HH:mm')}|">08:00 – 11:30</div>
+                    </div>
                 </a>
             </div>
-            <div class="col-sm-6 col-xl-4">
-                <a class="nk-quick" th:href="@{/ke-hoach}">
-                    <span class="nk-quick-icon"><i class="bi bi-journal-medical"></i></span>
-                    <span><strong>Hồ sơ điều trị</strong><span>Tra cứu kế hoạch và tiến độ</span></span>
+            <div class="col-md-4">
+                <a class="card nk-so-lieu text-decoration-none h-100" th:href="@{/kham}">
+                    <div class="card-body">
+                        <div class="nk-so-lieu-nhan"><i class="bi bi-people"></i> Bệnh nhân hôm nay</div>
+                        <div class="nk-so-lieu-so" th:text="${#lists.size(bs.benhNhanHomNay)}">3</div>
+                        <div class="small text-secondary" th:text="|${bs.soDaKham()} đã khám|">1 đã khám</div>
+                    </div>
                 </a>
             </div>
-            <div class="col-sm-6 col-xl-4">
-                <a class="nk-quick" th:href="@{/lich-lam-viec}">
-                    <span class="nk-quick-icon"><i class="bi bi-calendar-week"></i></span>
-                    <span><strong>Lịch làm việc</strong><span>Các ca làm việc của bạn</span></span>
+            <div class="col-md-4">
+                <a class="card nk-so-lieu nk-so-lieu-success text-decoration-none h-100"
+                   th:href="@{/ke-hoach(bacSi=${#authentication.principal.maTaiKhoan}, trangThai='DANG_DIEU_TRI')}">
+                    <div class="card-body">
+                        <div class="nk-so-lieu-nhan"><i class="bi bi-journal-medical"></i> Kế hoạch đang điều trị</div>
+                        <div class="nk-so-lieu-so" th:text="${bs.soKeHoachDangDieuTri}">1</div>
+                        <div class="small text-secondary">Do bạn phụ trách</div>
+                    </div>
                 </a>
             </div>
-        </th:block>
+        </div>
 
-        <!-- Quản trị viên -->
-        <th:block sec:authorize="hasRole('QUAN_TRI')">
-            <div class="col-sm-6 col-xl-4">
-                <a class="nk-quick" th:href="@{/tai-khoan}">
-                    <span class="nk-quick-icon"><i class="bi bi-person-gear"></i></span>
-                    <span><strong>Quản lý tài khoản</strong><span>Tạo, gán vai trò, khóa tài khoản</span></span>
+        <div class="row g-3 mb-4">
+            <!-- Bệnh nhân hôm nay -->
+            <div class="col-xl-6">
+                <div class="card h-100">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-clipboard2-pulse me-2"></i>Bệnh nhân hôm nay</span>
+                        <a class="small" th:href="@{/kham}">Màn hình khám</a>
+                    </div>
+                    <ul class="list-group list-group-flush" th:unless="${#lists.isEmpty(bs.benhNhanHomNay)}">
+                        <li class="list-group-item d-flex align-items-center gap-3" th:each="d : ${bs.benhNhanHomNay}" th:with="lh=${d.lichHen}">
+                            <span class="fw-bold nk-gio" th:text="${#temporals.format(lh.ngayGioHen, 'HH:mm')}">08:30</span>
+                            <div class="flex-grow-1 nk-cat-linh">
+                                <div class="fw-semibold nk-cat-linh" th:text="${lh.tenHienThi()}">Họ tên</div>
+                                <div class="small text-secondary nk-cat-linh" th:text="${lh.lyDoKham} ?: 'Không ghi lý do'">Lý do</div>
+                            </div>
+                            <a th:if="${d.daKham()}" class="btn btn-sm btn-light text-nowrap" th:href="@{/kham/{ma}(ma=${d.lanKham.maLanKham})}">
+                                <i class="bi bi-check2 text-success me-1"></i>Đã khám
+                            </a>
+                            <a th:unless="${d.daKham()}" class="btn btn-sm btn-primary text-nowrap" th:href="@{/kham/moi(lichHen=${lh.maLichHen})}">Khám</a>
+                        </li>
+                    </ul>
+                    <th:block th:if="${#lists.isEmpty(bs.benhNhanHomNay)}">
+                        <div th:replace="~{fragments/ui :: trong('bi-calendar-check', 'Hôm nay chưa có lịch hẹn đã xác nhận')}"></div>
+                    </th:block>
+                </div>
+            </div>
+
+            <div class="col-xl-6 d-flex flex-column gap-3">
+                <!-- Kế hoạch đang điều trị -->
+                <div class="card">
+                    <div class="card-header"><i class="bi bi-journal-medical me-2"></i>Kế hoạch đang điều trị</div>
+                    <ul class="list-group list-group-flush" th:unless="${#lists.isEmpty(bs.keHoachDangDieuTri)}">
+                        <li class="list-group-item" th:each="kh : ${bs.keHoachDangDieuTri}" th:with="tienDo=${kh.layTienDo()}">
+                            <div class="d-flex justify-content-between align-items-center gap-2">
+                                <a class="fw-semibold text-decoration-none nk-cat-linh" th:href="@{/ke-hoach/{ma}(ma=${kh.maKeHoach})}"
+                                   th:text="|${kh.maKeHoach} · ${kh.benhNhan.hoTen}|">KH0001 · Họ tên</a>
+                                <small class="text-secondary text-nowrap"
+                                       th:text="|${kh.giaiDoans.?[trangThai.name() == 'HOAN_THANH'].size()}/${kh.giaiDoans.size()} giai đoạn|">1/3</small>
+                            </div>
+                            <div class="progress mt-2" style="height: 5px">
+                                <div class="progress-bar" th:style="|width: ${tienDo}%|"></div>
+                            </div>
+                        </li>
+                    </ul>
+                    <th:block th:if="${#lists.isEmpty(bs.keHoachDangDieuTri)}">
+                        <div th:replace="~{fragments/ui :: trong('bi-journal', 'Không có kế hoạch đang điều trị')}"></div>
+                    </th:block>
+                </div>
+
+                <!-- Lần khám gần đây -->
+                <div class="card">
+                    <div class="card-header"><i class="bi bi-clock-history me-2"></i>Lần khám gần đây</div>
+                    <ul class="list-group list-group-flush" th:unless="${#lists.isEmpty(bs.ganDay)}">
+                        <li class="list-group-item d-flex justify-content-between align-items-center gap-2" th:each="lk : ${bs.ganDay}">
+                            <div class="nk-cat-linh">
+                                <a class="fw-semibold text-decoration-none" th:href="@{/kham/{ma}(ma=${lk.maLanKham})}" th:text="${lk.benhNhan.hoTen}">Họ tên</a>
+                                <div class="small text-secondary nk-cat-linh" th:text="${lk.chanDoan} ?: 'Chưa có chẩn đoán'">Chẩn đoán</div>
+                            </div>
+                            <small class="text-secondary text-nowrap" th:text="${#temporals.format(lk.thoiGianKham, 'dd/MM/yyyy')}">05/12/2026</small>
+                        </li>
+                    </ul>
+                    <th:block th:if="${#lists.isEmpty(bs.ganDay)}">
+                        <div th:replace="~{fragments/ui :: trong('bi-clipboard', 'Chưa có lần khám nào')}"></div>
+                    </th:block>
+                </div>
+            </div>
+        </div>
+    </th:block>
+
+    <!-- ===================== Quản trị viên ===================== -->
+    <th:block th:if="${qt != null}">
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-xl-3" th:each="e : ${qt.theoVaiTro}">
+                <a class="card nk-so-lieu text-decoration-none h-100" th:href="@{/tai-khoan(vaiTro=${e.key.name()})}">
+                    <div class="card-body">
+                        <div class="nk-so-lieu-nhan"><i class="bi bi-person-badge"></i> <span th:text="${e.key.nhan}">Vai trò</span></div>
+                        <div class="nk-so-lieu-so" th:text="${e.value}">3</div>
+                        <div class="small text-secondary">tài khoản</div>
+                    </div>
                 </a>
             </div>
-            <div class="col-sm-6 col-xl-4">
+            <div class="col-6 col-xl-3">
+                <a class="card nk-so-lieu text-decoration-none h-100" th:href="@{/tai-khoan(trangThai='BI_KHOA')}"
+                   th:classappend="${qt.biKhoa > 0} ? 'nk-so-lieu-warning'">
+                    <div class="card-body">
+                        <div class="nk-so-lieu-nhan"><i class="bi bi-lock"></i> Bị khóa</div>
+                        <div class="nk-so-lieu-so" th:text="${qt.biKhoa}">1</div>
+                        <div class="small text-secondary" th:text="|${qt.dangHoatDong} đang hoạt động|">6 đang hoạt động</div>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-xl-7">
+                <div class="card h-100">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-calendar-week me-2"></i>Ca làm việc hôm nay</span>
+                        <a class="small" th:href="@{/lich-lam-viec}">Lịch làm việc</a>
+                    </div>
+                    <ul class="list-group list-group-flush" th:unless="${#lists.isEmpty(qt.caHomNay)}">
+                        <li class="list-group-item d-flex justify-content-between align-items-center" th:each="ca : ${qt.caHomNay}">
+                            <span class="d-flex align-items-center gap-2">
+                                <span class="nk-avatar" th:text="${@ui.chuCaiDau(ca.bacSi.hoTen)}">T</span>
+                                <span class="fw-semibold" th:text="|BS. ${ca.bacSi.hoTen}|">BS</span>
+                            </span>
+                            <span class="text-secondary"
+                                  th:text="|${#temporals.format(ca.gioBatDau, 'HH:mm')} – ${#temporals.format(ca.gioKetThuc, 'HH:mm')}|">08:00 – 11:30</span>
+                        </li>
+                    </ul>
+                    <th:block th:if="${#lists.isEmpty(qt.caHomNay)}">
+                        <div th:replace="~{fragments/ui :: trong('bi-calendar', 'Hôm nay không có ca làm việc')}"></div>
+                    </th:block>
+                </div>
+            </div>
+            <div class="col-xl-5 d-flex flex-column gap-3">
                 <a class="nk-quick" th:href="@{/tai-khoan/them}">
                     <span class="nk-quick-icon"><i class="bi bi-person-plus"></i></span>
                     <span><strong>Tạo tài khoản</strong><span>Cấp tài khoản cho nhân viên, bác sĩ</span></span>
                 </a>
-            </div>
-            <div class="col-sm-6 col-xl-4">
-                <a class="nk-quick" th:href="@{/lich-lam-viec}">
-                    <span class="nk-quick-icon"><i class="bi bi-calendar-week"></i></span>
-                    <span><strong>Lịch làm việc</strong><span>Thiết lập ca làm việc của bác sĩ</span></span>
+                <a class="nk-quick" th:href="@{/tai-khoan}">
+                    <span class="nk-quick-icon"><i class="bi bi-person-gear"></i></span>
+                    <span><strong>Quản lý tài khoản</strong><span>Gán vai trò, khóa hoặc kích hoạt</span></span>
+                </a>
+                <a class="nk-quick" th:href="@{/lich-lam-viec/tao}">
+                    <span class="nk-quick-icon"><i class="bi bi-calendar-plus"></i></span>
+                    <span><strong>Tạo ca làm việc</strong><span>Thiết lập lịch làm việc của bác sĩ</span></span>
                 </a>
             </div>
-        </th:block>
-    </div>
+        </div>
+    </th:block>
 </main>
 </body>
 </html>

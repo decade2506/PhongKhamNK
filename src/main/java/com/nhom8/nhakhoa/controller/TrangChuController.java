@@ -1,8 +1,7 @@
 package com.nhom8.nhakhoa.controller;
 
 import com.nhom8.nhakhoa.config.NguoiDungDangNhap;
-import com.nhom8.nhakhoa.entity.enums.VaiTro;
-import com.nhom8.nhakhoa.service.KhoService;
+import com.nhom8.nhakhoa.service.TongQuanService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -15,7 +14,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 @RequiredArgsConstructor
 public class TrangChuController {
 
-    private final KhoService khoService;
+    private final TongQuanService tongQuanService;
 
     /** Trang đăng nhập; đã đăng nhập rồi thì về trang chủ. */
     @GetMapping("/login")
@@ -26,11 +25,13 @@ public class TrangChuController {
         return "login";
     }
 
-    /** Trang chủ theo vai trò. Số liệu tổng hợp bổ sung ở giai đoạn 10. */
+    /** Trang chủ theo vai trò: số liệu trong ngày và các việc cần xử lý. */
     @GetMapping("/")
     public String trangChu(@AuthenticationPrincipal NguoiDungDangNhap nguoiDung, Model model) {
-        if (nguoiDung != null && nguoiDung.getVaiTro() == VaiTro.NHAN_VIEN) {
-            model.addAttribute("canhBaoKho", khoService.canhBao());
+        switch (nguoiDung.getVaiTro()) {
+            case NHAN_VIEN -> model.addAttribute("nv", tongQuanService.nhanVien());
+            case BAC_SI -> model.addAttribute("bs", tongQuanService.bacSi(nguoiDung.getMaTaiKhoan()));
+            case QUAN_TRI -> model.addAttribute("qt", tongQuanService.quanTri());
         }
         return "index";
     }

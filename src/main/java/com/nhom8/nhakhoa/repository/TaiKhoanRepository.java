@@ -30,4 +30,8 @@ public interface TaiKhoanRepository extends JpaRepository<TaiKhoan, String> {
             """)
     Page<TaiKhoan> timKiem(@Param("tuKhoa") String tuKhoa, @Param("vaiTro") VaiTro vaiTro,
                            @Param("trangThai") TrangThaiTaiKhoan trangThai, Pageable pageable);
+
+    long countByTrangThai(TrangThaiTaiKhoan trangThai);
+
+    long countByVaiTro(VaiTro vaiTro);
 }

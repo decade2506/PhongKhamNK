@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout('Lập kế hoạch điều trị', ~{::main})}" lang="vi">
+<body>
+<main>
+    <a th:href="@{/benh-nhan/{ma}(ma=${benhNhan.maBenhNhan})}" class="text-decoration-none small d-inline-flex align-items-center gap-1 mb-3">
+        <i class="bi bi-arrow-left"></i> Hồ sơ bệnh nhân
+    </a>
+
+    <div th:replace="~{fragments/benhnhan :: tomTat(${benhNhan})}"></div>
+
+    <!-- UC16: lập kế hoạch điều trị -->
+    <form method="post" th:action="@{/ke-hoach/moi}" th:object="${form}" novalidate id="formKeHoach">
+        <input type="hidden" th:field="*{maBenhNhan}">
+        <div th:if="${#fields.hasErrors('*')}" class="alert alert-danger py-2">
+            <div th:each="e : ${#fields.allErrors()}" th:text="${e}">Lỗi</div>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-xl-8">
+                <div id="dsGiaiDoan">
+                    <div class="card mb-3 nk-giai-doan" th:each="g, st : *{giaiDoans}">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span>Giai đoạn <span data-role="stt" th:text="${st.count}">1</span></span>
+                            <button type="button" class="btn btn-sm btn-light text-danger" data-role="xoa" title="Bỏ giai đoạn">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-8">
+                                    <label class="form-label"><span class="bat-buoc">Tên giai đoạn</span></label>
+                                    <input type="text" class="form-control" maxlength="100"
+                                           th:name="|giaiDoans[${st.index}].tenGiaiDoan|" th:value="${g.tenGiaiDoan}"
+                                           placeholder="Ví dụ: Điều trị tủy răng 36">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Thời gian dự kiến</label>
+                                    <input type="date" class="form-control"
+                                           th:name="|giaiDoans[${st.index}].thoiGianDuKien|" th:value="${g.thoiGianDuKien}">
+                                </div>
+                            </div>
+                            <label class="form-label d-block">Dịch vụ dự kiến</label>
+                            <div class="nk-chon-dv">
+                                <label class="nk-dv" th:each="dv : ${cacDichVu}">
+                                    <input type="checkbox" class="form-check-input" th:name="|giaiDoans[${st.index}].maDichVus|"
+                                           th:value="${dv.maDichVu}" th:attr="data-gia=${dv.gia}"
+                                           th:checked="${#lists.contains(g.maDichVus, dv.maDichVu)}">
+                                    <span class="ten" th:text="${dv.tenDichVu}">Dịch vụ</span>
+                                    <span class="gia" th:text="${@ui.tien(dv.gia)}">100.000 ₫</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <button type="button" class="btn btn-outline-primary w-100" id="themGiaiDoan">
+                    <i class="bi bi-plus-lg me-1"></i>Thêm giai đoạn
+                </button>
+            </div>
+
+            <!-- Chẩn đoán + chi phí dự kiến -->
+            <div class="col-xl-4">
+                <div class="nk-dinh">
+                    <div class="card mb-3" th:if="${chanDoan != null}">
+                        <div class="card-header">Chẩn đoán gần nhất</div>
+                        <div class="card-body small">
+                            <div class="text-secondary mb-1"
+                                 th:text="|${chanDoan.maLanKham} · ${#temporals.format(chanDoan.thoiGianKham, 'dd/MM/yyyy')}|">LK0001</div>
+                            <div class="fw-semibold mb-2 nk-xuong-dong" th:text="${chanDoan.chanDoan}">Chẩn đoán</div>
+                            <ul class="list-unstyled mb-0" th:unless="${#lists.isEmpty(chanDoan.tinhTrangRangs)}">
+                                <li th:each="r : ${chanDoan.tinhTrangRangs}">
+                                    <strong th:text="|Răng ${r.soRang}:|">Răng 16:</strong>
+                                    <span th:text="${r.tinhTrang}">Sâu răng</span><span th:if="${r.ghiChu}" th:text="| (${r.ghiChu})|"></span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">Chi phí dự kiến</div>
+                        <div class="card-body">
+                            <ul class="list-unstyled small mb-3" id="chiPhiTheoGiaiDoan"></ul>
+                            <div class="d-flex justify-content-between align-items-baseline border-top pt-3">
+                                <span class="text-secondary">Tổng cộng</span>
+                                <span class="fs-4 fw-bold text-primary" id="tongChiPhi">0 ₫</span>
+                            </div>
+                            <div class="form-text">Tính theo giá hiện tại của dịch vụ. Chỉ hiện dịch vụ đang hoạt động.</div>
+                        </div>
+                        <div class="card-footer bg-transparent d-grid py-3">
+                            <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Lưu kế hoạch</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <!-- Mẫu một giai đoạn mới; __i__ được JS thay bằng chỉ số -->
+    <template id="mauGiaiDoan">
+        <div class="card mb-3 nk-giai-doan">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Giai đoạn <span data-role="stt">1</span></span>
+                <button type="button" class="btn btn-sm btn-light text-danger" data-role="xoa" title="Bỏ giai đoạn">
+                    <i class="bi bi-trash"></i>
+                </button>
+            </div>
+            <div class="card-body">
+                <div class="row g-3 mb-3">
+                    <div class="col-md-8">
+                        <label class="form-label"><span class="bat-buoc">Tên giai đoạn</span></label>
+                        <input type="text" class="form-control" maxlength="100" name="giaiDoans[__i__].tenGiaiDoan">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Thời gian dự kiến</label>
+                        <input type="date" class="form-control" name="giaiDoans[__i__].thoiGianDuKien">
+                    </div>
+                </div>
+                <label class="form-label d-block">Dịch vụ dự kiến</label>
+                <div class="nk-chon-dv">
+                    <label class="nk-dv" th:each="dv : ${cacDichVu}">
+                        <input type="checkbox" class="form-check-input" name="giaiDoans[__i__].maDichVus"
+                               th:value="${dv.maDichVu}" th:attr="data-gia=${dv.gia}">
+                        <span class="ten" th:text="${dv.tenDichVu}">Dịch vụ</span>
+                        <span class="gia" th:text="${@ui.tien(dv.gia)}">100.000 ₫</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </template>
+    <script th:src="@{/js/ke-hoach.js}" defer></script>
+</main>
+</body>
+</html>

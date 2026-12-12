@@ -19,4 +19,21 @@ public interface DichVuThucHienRepository extends JpaRepository<DichVuThucHien, 
             ORDER BY d.thoiGianThucHien, d.maDichVuThucHien
             """)
     List<DichVuThucHien> cuaLanKham(@Param("ma") String maLanKham);
+
+    /** Dịch vụ đã thực hiện theo các giai đoạn của một kế hoạch. */
+    @Query("""
+            SELECT d FROM DichVuThucHien d JOIN FETCH d.dichVu JOIN FETCH d.bacSi JOIN FETCH d.giaiDoan gd
+            WHERE gd.keHoach.maKeHoach = :ma
+            ORDER BY d.thoiGianThucHien, d.maDichVuThucHien
+            """)
+    List<DichVuThucHien> cuaKeHoach(@Param("ma") String maKeHoach);
+
+    /** UC06, UC07: mọi dịch vụ đã thực hiện của bệnh nhân (chẩn đoán trong lần khám và theo kế hoạch), mới nhất trước. */
+    @Query("""
+            SELECT d FROM DichVuThucHien d JOIN FETCH d.dichVu JOIN FETCH d.bacSi
+            LEFT JOIN FETCH d.lanKham lk LEFT JOIN FETCH d.giaiDoan gd LEFT JOIN gd.keHoach kh
+            WHERE lk.benhNhan.maBenhNhan = :ma OR kh.benhNhan.maBenhNhan = :ma
+            ORDER BY d.thoiGianThucHien DESC, d.maDichVuThucHien DESC
+            """)
+    List<DichVuThucHien> cuaBenhNhan(@Param("ma") String maBenhNhan);
 }

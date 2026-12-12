@@ -535,3 +535,48 @@ tr.nk-mo > td { opacity: .55; }
 .nk-chu-giai { display: inline-flex; align-items: center; color: var(--nk-muted); }
 .nk-ds-rang li { padding: .2rem 0; }
 .nk-xuong-dong { white-space: pre-line; min-width: 220px; }
+
+/* ===== Kế hoạch điều trị (UC16 - UC19) ===== */
+.nk-chon-dv { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: .4rem; }
+.nk-dv {
+    display: flex; align-items: center; gap: .5rem; padding: .45rem .65rem; margin: 0;
+    border: 1px solid var(--nk-border); border-radius: .5rem; cursor: pointer; font-size: .875rem;
+}
+.nk-dv:hover { border-color: var(--nk-primary); }
+.nk-dv:has(input:checked) { background: var(--nk-primary-soft); border-color: var(--nk-primary); }
+.nk-dv .form-check-input { margin: 0; flex-shrink: 0; }
+.nk-dv .ten { flex: 1; }
+.nk-dv .gia { color: var(--nk-muted); font-size: .8rem; white-space: nowrap; }
+@media (min-width: 1200px) { .nk-dinh { position: sticky; top: 80px; } }
+
+.nk-buoc { border-left: 4px solid #cbd5e1; }
+.nk-buoc-DANG_THUC_HIEN { border-left-color: var(--nk-primary); }
+.nk-buoc-HOAN_THANH { border-left-color: #16a34a; }
+.nk-buoc-so {
+    width: 26px; height: 26px; border-radius: 50%; display: inline-grid; place-items: center;
+    background: #e2e8f0; color: #475569; font-size: .8rem; font-weight: 700;
+}
+.nk-buoc-DANG_THUC_HIEN .nk-buoc-so { background: var(--nk-primary); color: #fff; }
+.nk-buoc-HOAN_THANH .nk-buoc-so { background: #16a34a; color: #fff; }
+.nk-dv-du-kien {
+    display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .7rem;
+    border: 1px dashed #cbd5e1; border-radius: 999px; font-size: .85rem;
+}
+.nk-dv-du-kien .bi-circle { color: #94a3b8; }
+.nk-dv-du-kien.da-lam { border-style: solid; border-color: #bbf7d0; background: #f0fdf4; }
+.nk-dv-du-kien.da-lam .bi { color: #16a34a; }
+
+/* Tiến trình điều trị dạng dòng thời gian (UC07) */
+.nk-timeline { list-style: none; margin: 0; padding: 1.25rem 1.25rem .5rem; }
+.nk-moc { position: relative; display: flex; gap: .9rem; padding-bottom: 1.1rem; }
+.nk-moc:not(:last-child)::before {
+    content: ""; position: absolute; left: 17px; top: 36px; bottom: 0; width: 2px; background: var(--nk-border);
+}
+.nk-moc-icon {
+    width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center;
+    background: var(--nk-primary-soft); color: var(--nk-primary-dark);
+}
+.nk-moc-ke-hoach .nk-moc-icon { background: #ede9fe; color: #6d28d9; }
+.nk-moc-chan-doan .nk-moc-icon { background: #e0f2fe; color: #0369a1; }
+.nk-moc-dich-vu .nk-moc-icon { background: #dcfce7; color: #15803d; }
+.nk-moc-noi-dung { padding-top: .1rem; min-width: 0; }

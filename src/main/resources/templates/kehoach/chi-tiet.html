@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout('Kế hoạch điều trị', ~{::main})}" lang="vi">
+<body>
+<main th:with="tienDo=${kh.layTienDo()}">
+    <a th:href="@{/ke-hoach}" class="text-decoration-none small d-inline-flex align-items-center gap-1 mb-3">
+        <i class="bi bi-arrow-left"></i> Hồ sơ điều trị
+    </a>
+
+    <div th:replace="~{fragments/benhnhan :: tomTat(${kh.benhNhan})}"></div>
+
+    <!-- Tổng quan kế hoạch -->
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="row g-3 align-items-center">
+                <div class="col-lg-5">
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <h2 class="h5 fw-bold mb-0" th:text="|Kế hoạch ${kh.maKeHoach}|">Kế hoạch KH0001</h2>
+                        <span th:replace="~{fragments/ui :: badge(${kh.trangThai})}"></span>
+                    </div>
+                    <div class="small text-secondary">
+                        BS. <span th:text="${kh.bacSi.hoTen}">Bác sĩ</span> ·
+                        lập ngày <span th:text="${#temporals.format(kh.ngayLap, 'dd/MM/yyyy')}">12/12/2026</span>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span class="text-secondary">Tiến độ</span>
+                        <span class="fw-semibold"
+                              th:text="|${kh.giaiDoans.?[trangThai.name() == 'HOAN_THANH'].size()}/${kh.giaiDoans.size()} giai đoạn · ${tienDo}%|">1/3 · 33%</span>
+                    </div>
+                    <div class="progress" style="height: 8px">
+                        <div class="progress-bar" th:classappend="${tienDo == 100} ? 'bg-success'" th:style="|width: ${tienDo}%|"></div>
+                    </div>
+                </div>
+                <div class="col-lg-3 text-lg-end">
+                    <div class="small text-secondary">Chi phí dự kiến</div>
+                    <div class="fs-5 fw-bold" th:text="${@ui.tien(kh.chiPhiDuKien)}">4.800.000 ₫</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Các giai đoạn -->
+    <div class="nk-lo-trinh">
+        <div class="card mb-3 nk-buoc" th:each="gd : ${kh.giaiDoans}" th:id="${gd.maGiaiDoan}"
+             th:classappend="|nk-buoc-${gd.trangThai.name()}|" th:with="daLam=${ct.cuaGiaiDoan(gd.maGiaiDoan)}">
+            <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="nk-buoc-so" th:text="${gd.thuTu}">1</span>
+                    <span th:text="${gd.tenGiaiDoan}">Tên giai đoạn</span>
+                    <span th:replace="~{fragments/ui :: badge(${gd.trangThai})}"></span>
+                </div>
+                <span class="small text-secondary fw-normal" th:if="${gd.thoiGianDuKien}">
+                    <i class="bi bi-calendar-event me-1"></i>Dự kiến <span th:text="${#temporals.format(gd.thoiGianDuKien, 'dd/MM/yyyy')}">12/12/2026</span>
+                </span>
+            </div>
+            <div class="card-body">
+                <!-- Dịch vụ dự kiến kèm số lần đã thực hiện -->
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <span th:each="dv : ${gd.dichVus}" class="nk-dv-du-kien" th:with="n=${ct.soLan(gd.maGiaiDoan, dv.maDichVu)}"
+                          th:classappend="${n > 0} ? 'da-lam'">
+                        <i class="bi" th:classappend="${n > 0} ? 'bi-check-circle-fill' : 'bi-circle'"></i>
+                        <span th:text="${dv.tenDichVu}">Dịch vụ</span>
+                        <span class="text-secondary" th:text="${@ui.tien(dv.gia)}">1.500.000 ₫</span>
+                        <span th:if="${n > 0}" class="badge text-bg-light border" th:text="|${n} lần|">1 lần</span>
+                    </span>
+                    <span th:if="${#lists.isEmpty(gd.dichVus)}" class="small text-secondary">Giai đoạn không có dịch vụ dự kiến.</span>
+                </div>
+
+                <!-- Dịch vụ đã thực hiện -->
+                <div class="table-responsive" th:unless="${#lists.isEmpty(daLam)}">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead><tr><th>Mã</th><th>Dịch vụ</th><th>Răng</th><th>Bác sĩ</th><th>Thời gian</th><th>Kết quả</th></tr></thead>
+                        <tbody>
+                        <tr th:each="d : ${daLam}">
+                            <td class="text-secondary" th:text="${d.maDichVuThucHien}">DVTH0001</td>
+                            <td class="fw-semibold" th:text="${d.dichVu.tenDichVu}">Dịch vụ</td>
+                            <td th:text="${d.viTriRang} ?: '—'">36</td>
+                            <td th:text="${d.bacSi.hoTen}">Bác sĩ</td>
+                            <td class="text-nowrap" th:text="${#temporals.format(d.thoiGianThucHien, 'HH:mm dd/MM/yyyy')}">09:00</td>
+                            <td class="nk-xuong-dong" th:text="${d.ketQua} ?: '—'">Kết quả</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div th:if="${#lists.isEmpty(daLam)}" class="small text-secondary">Chưa ghi nhận dịch vụ nào trong giai đoạn này.</div>
+            </div>
+
+            <div class="card-footer bg-transparent d-flex flex-wrap gap-2 align-items-center py-3"
+                 th:if="${laBacSiPhuTrach or (gd.trangThai.name() != 'HOAN_THANH' and !#lists.isEmpty(gd.dichVus))}">
+                <!-- UC18: chỉ bác sĩ phụ trách -->
+                <form th:if="${laBacSiPhuTrach}" class="d-flex gap-2" method="post"
+                      th:action="@{/ke-hoach/{ma}/giai-doan/{gd}/trang-thai(ma=${kh.maKeHoach}, gd=${gd.maGiaiDoan})}">
+                    <select class="form-select form-select-sm w-auto" name="trangThai" aria-label="Trạng thái mới">
+                        <option th:each="t : ${cacTrangThaiGiaiDoan}" th:value="${t.name()}" th:text="${t.nhan}"
+                                th:selected="${t == gd.trangThai}">Trạng thái</option>
+                    </select>
+                    <button class="btn btn-sm btn-outline-primary" type="submit">Cập nhật</button>
+                </form>
+                <!-- UC17: bác sĩ hoặc nhân viên -->
+                <button th:if="${gd.trangThai.name() != 'HOAN_THANH' and !#lists.isEmpty(gd.dichVus)}" type="button"
+                        class="btn btn-sm btn-primary ms-auto" data-bs-toggle="collapse"
+                        th:attr="data-bs-target=|#ghiNhan-${gd.maGiaiDoan}|">
+                    <i class="bi bi-plus-lg me-1"></i>Ghi nhận dịch vụ đã thực hiện
+                </button>
+            </div>
+
+            <div th:if="${gd.trangThai.name() != 'HOAN_THANH' and !#lists.isEmpty(gd.dichVus)}"
+                 class="collapse border-top" th:id="|ghiNhan-${gd.maGiaiDoan}|" th:classappend="${giaiDoanLoi == gd.maGiaiDoan} ? 'show'">
+                <form class="card-body" method="post" novalidate
+                      th:action="@{/ke-hoach/{ma}/giai-doan/{gd}/dich-vu(ma=${kh.maKeHoach}, gd=${gd.maGiaiDoan})}"
+                      th:object="${dvForm}" th:with="coLoi=${giaiDoanLoi == gd.maGiaiDoan}">
+                    <div th:if="${coLoi and #fields.hasErrors('*')}" class="alert alert-danger py-2">
+                        <div th:each="e : ${#fields.allErrors()}" th:text="${e}">Lỗi</div>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-lg-4">
+                            <label class="form-label"><span class="bat-buoc">Dịch vụ</span></label>
+                            <select class="form-select" name="maDichVu">
+                                <option th:each="dv : ${gd.dichVus}" th:value="${dv.maDichVu}" th:text="${dv.tenDichVu}"
+                                        th:selected="${coLoi and dv.maDichVu == dvForm.maDichVu}">Dịch vụ</option>
+                            </select>
+                        </div>
+                        <div class="col-lg-3 col-md-6">
+                            <label class="form-label">Vị trí răng</label>
+                            <input type="text" class="form-control" name="viTriRang" placeholder="36"
+                                   th:value="${coLoi} ? ${dvForm.viTriRang} : ''">
+                            <div class="form-text">Nhiều răng thì mỗi răng ghi nhận riêng.</div>
+                        </div>
+                        <div class="col-lg-5 col-md-6">
+                            <label class="form-label"><span th:class="${laBacSi} ? '' : 'bat-buoc'">Bác sĩ thực hiện</span></label>
+                            <select class="form-select" name="maBacSi">
+                                <option value="" th:text="${laBacSi} ? 'Tôi (bác sĩ đang đăng nhập)' : 'Chọn bác sĩ'">Chọn bác sĩ</option>
+                                <option th:each="bs : ${cacBacSi}" th:value="${bs.maTaiKhoan}" th:text="${bs.hoTen}"
+                                        th:selected="${coLoi and bs.maTaiKhoan == dvForm.maBacSi}">Bác sĩ</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Kết quả / ghi chú</label>
+                            <textarea class="form-control" name="ketQua" rows="2" th:text="${coLoi} ? ${dvForm.ketQua} : ''"></textarea>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-end mt-3">
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-check2-circle me-1"></i>Hoàn thành</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

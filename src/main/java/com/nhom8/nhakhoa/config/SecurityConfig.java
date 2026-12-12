@@ -44,8 +44,8 @@ public class SecurityConfig {
 
                 // Khám và điều trị: bác sĩ ghi nhận, nhân viên xem.
                 // UC17: dịch vụ đã thực hiện do bác sĩ hoặc nhân viên ghi nhận
-                .requestMatchers(HttpMethod.GET, "/kham/moi").hasRole(BAC_SI)
-                .requestMatchers(HttpMethod.POST, "/kham/*/dich-vu").hasAnyRole(NHAN_VIEN, BAC_SI)
+                .requestMatchers(HttpMethod.GET, "/kham/moi", "/ke-hoach/moi").hasRole(BAC_SI)
+                .requestMatchers(HttpMethod.POST, "/kham/*/dich-vu", "/ke-hoach/*/giai-doan/*/dich-vu").hasAnyRole(NHAN_VIEN, BAC_SI)
                 .requestMatchers(HttpMethod.GET, "/kham/**", "/ke-hoach/**").hasAnyRole(NHAN_VIEN, BAC_SI)
                 .requestMatchers("/kham/**", "/ke-hoach/**").hasRole(BAC_SI)
 

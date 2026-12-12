@@ -46,6 +46,11 @@
             <a class="nk-nav-link" th:href="@{/lich-hen}" th:classappend="${#strings.startsWith(duongDan, '/lich-hen')} ? 'active'">
                 <i class="bi bi-calendar-check"></i> Lịch hẹn
             </a>
+            <!-- UC19: nhân viên cũng tra cứu hồ sơ điều trị (bác sĩ đã có ở nhóm trên) -->
+            <a sec:authorize="hasRole('NHAN_VIEN')" class="nk-nav-link" th:href="@{/ke-hoach}"
+               th:classappend="${#strings.startsWith(duongDan, '/ke-hoach')} ? 'active'">
+                <i class="bi bi-journal-medical"></i> Hồ sơ điều trị
+            </a>
         </th:block>
 
         <!-- Nhân viên -->

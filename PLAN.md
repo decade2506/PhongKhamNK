@@ -49,10 +49,10 @@ Nguồn yêu cầu: `UML_QuanLyPhongKhamNhaKhoa_ĐHKH.docx` (37 use case, 16 b�
 - [x] Bootstrap 5.3 + Bootstrap Icons qua WebJars (chạy được khi không có mạng)
 
 ## Giai đoạn 3 — Người dùng & phân quyền (UC35–37)
-- [ ] Danh sách tài khoản, tạo mới, xem, cập nhật (kiểm tra trùng tên đăng nhập)
-- [ ] Gán vai trò; trường "Chuyên môn" chỉ hiện khi là bác sĩ
-- [ ] Khóa / kích hoạt (không cho tự khóa chính mình)
-- [ ] Quản lý lịch làm việc bác sĩ (`LichLamViec`): tài liệu không có use case riêng nhưng UC12 cần dữ liệu này, tạm làm màn hình đơn giản cho admin/nhân viên
+- [x] Danh sách tài khoản (tìm kiếm, lọc vai trò/trạng thái, phân trang), tạo mới, cập nhật (kiểm tra trùng tên đăng nhập, mật khẩu ≥ 6 ký tự, để trống = giữ nguyên)
+- [x] Gán vai trò; trường "Chuyên môn" chỉ hiện và bắt buộc khi là bác sĩ; không tự đổi vai trò của mình
+- [x] Khóa / kích hoạt có hộp thoại xác nhận (không cho tự khóa chính mình)
+- [x] Lịch làm việc bác sĩ: bảng theo tuần (lọc bác sĩ, chuyển tuần), tạo ca hàng loạt theo khoảng ngày + các thứ (bỏ qua ngày trùng ca), xóa ca (chặn nếu đã có lịch hẹn chưa hủy). Bác sĩ chỉ xem, mặc định thấy lịch của mình
 
 ## Giai đoạn 4 — Bệnh nhân (UC02–04)
 - [ ] Thêm bệnh nhân; nếu trùng số điện thoại thì báo và đưa sang trang cập nhật (UC02 extend bởi UC03)

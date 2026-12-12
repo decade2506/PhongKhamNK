@@ -5,12 +5,18 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.math.BigDecimal;
 
 /** Dịch vụ nha khoa trong bảng giá. */
 @Entity
 @Table(name = "DichVu")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class DichVu {
 
     @Id
@@ -18,9 +24,11 @@ public class DichVu {
     private String maDichVu;
 
     @Column(name = "TenDichVu", nullable = false, unique = true, length = 100)
+    @Setter
     private String tenDichVu;
 
     @Column(name = "MoTa", columnDefinition = "TEXT")
+    @Setter
     private String moTa;
 
     @Column(name = "Gia", nullable = false, precision = 12, scale = 2)
@@ -28,9 +36,6 @@ public class DichVu {
 
     @Column(name = "TrangThai", nullable = false, length = 20)
     private TrangThaiDichVu trangThai = TrangThaiDichVu.DANG_HOAT_DONG;
-
-    protected DichVu() {
-    }
 
     public DichVu(String maDichVu, String tenDichVu, BigDecimal gia) {
         this.maDichVu = maDichVu;
@@ -52,23 +57,10 @@ public class DichVu {
         return trangThai == TrangThaiDichVu.DANG_HOAT_DONG;
     }
 
-    // ----- Getter / setter -----
-
-    public String getMaDichVu() { return maDichVu; }
-
-    public String getTenDichVu() { return tenDichVu; }
-    public void setTenDichVu(String tenDichVu) { this.tenDichVu = tenDichVu; }
-
-    public String getMoTa() { return moTa; }
-    public void setMoTa(String moTa) { this.moTa = moTa; }
-
-    public BigDecimal getGia() { return gia; }
     public void setGia(BigDecimal gia) {
         if (gia == null || gia.signum() < 0) {
             throw new IllegalArgumentException("Giá dịch vụ phải lớn hơn hoặc bằng 0");
         }
         this.gia = gia;
     }
-
-    public TrangThaiDichVu getTrangThai() { return trangThai; }
 }

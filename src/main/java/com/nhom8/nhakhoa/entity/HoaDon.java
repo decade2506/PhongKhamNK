@@ -11,6 +11,9 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -20,6 +23,8 @@ import java.util.List;
 /** Hóa đơn của bệnh nhân, thanh toán được nhiều đợt. */
 @Entity
 @Table(name = "HoaDon")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class HoaDon {
 
     @Id
@@ -52,9 +57,6 @@ public class HoaDon {
     @OneToMany(mappedBy = "hoaDon", cascade = CascadeType.ALL)
     @OrderBy("thoiGianThanhToan")
     private List<ThanhToan> thanhToans = new ArrayList<>();
-
-    protected HoaDon() {
-    }
 
     public HoaDon(String maHoaDon, BenhNhan benhNhan, TaiKhoan nguoiLap, LocalDateTime ngayLap) {
         this.maHoaDon = maHoaDon;
@@ -128,16 +130,4 @@ public class HoaDon {
     public boolean daHuy() {
         return trangThai == TrangThaiHoaDon.DA_HUY;
     }
-
-    // ----- Getter -----
-
-    public String getMaHoaDon() { return maHoaDon; }
-    public BenhNhan getBenhNhan() { return benhNhan; }
-    public TaiKhoan getNguoiLap() { return nguoiLap; }
-    public LocalDateTime getNgayLap() { return ngayLap; }
-    public BigDecimal getTongTien() { return tongTien; }
-    public TrangThaiHoaDon getTrangThai() { return trangThai; }
-    public String getLyDoHuy() { return lyDoHuy; }
-    public List<ChiTietHoaDon> getChiTiets() { return chiTiets; }
-    public List<ThanhToan> getThanhToans() { return thanhToans; }
 }

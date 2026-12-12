@@ -4,10 +4,16 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 /** Vật tư y tế và số lượng tồn. */
 @Entity
 @Table(name = "VatTuYTe")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class VatTuYTe {
 
     @Id
@@ -15,12 +21,15 @@ public class VatTuYTe {
     private String maVatTu;
 
     @Column(name = "TenVatTu", nullable = false, unique = true, length = 100)
+    @Setter
     private String tenVatTu;
 
     @Column(name = "LoaiVatTu", nullable = false, length = 50)
+    @Setter
     private String loaiVatTu;
 
     @Column(name = "DonViTinh", nullable = false, length = 20)
+    @Setter
     private String donViTinh;
 
     @Column(name = "MucTonToiThieu", nullable = false)
@@ -28,9 +37,6 @@ public class VatTuYTe {
 
     @Column(name = "SoLuongTon", nullable = false)
     private int soLuongTon;
-
-    protected VatTuYTe() {
-    }
 
     public VatTuYTe(String maVatTu, String tenVatTu, String loaiVatTu, String donViTinh, int mucTonToiThieu) {
         this.maVatTu = maVatTu;
@@ -63,26 +69,10 @@ public class VatTuYTe {
         return soLuongTon < mucTonToiThieu;
     }
 
-    // ----- Getter / setter -----
-
-    public String getMaVatTu() { return maVatTu; }
-
-    public String getTenVatTu() { return tenVatTu; }
-    public void setTenVatTu(String tenVatTu) { this.tenVatTu = tenVatTu; }
-
-    public String getLoaiVatTu() { return loaiVatTu; }
-    public void setLoaiVatTu(String loaiVatTu) { this.loaiVatTu = loaiVatTu; }
-
-    public String getDonViTinh() { return donViTinh; }
-    public void setDonViTinh(String donViTinh) { this.donViTinh = donViTinh; }
-
-    public int getMucTonToiThieu() { return mucTonToiThieu; }
     public void setMucTonToiThieu(int mucTonToiThieu) {
         if (mucTonToiThieu < 0) {
             throw new IllegalArgumentException("Mức tồn tối thiểu không được âm");
         }
         this.mucTonToiThieu = mucTonToiThieu;
     }
-
-    public int getSoLuongTon() { return soLuongTon; }
 }

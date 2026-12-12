@@ -9,6 +9,9 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.MapsId;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.io.Serializable;
 import java.util.Objects;
@@ -16,6 +19,8 @@ import java.util.Objects;
 /** Tình trạng của một răng (hệ FDI) trong một lần khám. */
 @Entity
 @Table(name = "TinhTrangRang")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class TinhTrangRang {
 
     @EmbeddedId
@@ -31,9 +36,6 @@ public class TinhTrangRang {
 
     @Column(name = "GhiChu")
     private String ghiChu;
-
-    protected TinhTrangRang() {
-    }
 
     TinhTrangRang(LanKham lanKham, int soRang, String tinhTrang, String ghiChu) {
         if (!laSoRangHopLe(soRang)) {
@@ -58,11 +60,10 @@ public class TinhTrangRang {
     }
 
     public int getSoRang() { return id.soRang; }
-    public LanKham getLanKham() { return lanKham; }
-    public String getTinhTrang() { return tinhTrang; }
-    public String getGhiChu() { return ghiChu; }
 
     @Embeddable
+    @Getter
+    @NoArgsConstructor(access = AccessLevel.PROTECTED)
     public static class Id implements Serializable {
 
         @Column(name = "MaLanKham", length = 10)
@@ -70,9 +71,6 @@ public class TinhTrangRang {
 
         @Column(name = "SoRang")
         private int soRang;
-
-        protected Id() {
-        }
 
         public Id(String maLanKham, int soRang) {
             this.maLanKham = maLanKham;

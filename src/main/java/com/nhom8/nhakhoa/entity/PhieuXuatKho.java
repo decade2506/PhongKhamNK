@@ -3,21 +3,23 @@ package com.nhom8.nhakhoa.entity;
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
 
 /** Phiếu xuất kho để dùng cho điều trị hoặc thanh lý. */
 @Entity
 @DiscriminatorValue(PhieuXuatKho.LOAI)
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class PhieuXuatKho extends PhieuKho {
 
     public static final String LOAI = "Xuất";
 
     @Column(name = "LyDoXuat")
     private String lyDoXuat;
-
-    protected PhieuXuatKho() {
-    }
 
     /** Lập phiếu xuất và giảm tồn kho; không cho xuất vượt tồn (UC32). */
     public PhieuXuatKho(String maPhieu, VatTuYTe vatTu, TaiKhoan nguoiLap, LocalDate ngayXuat, int soLuong, String lyDoXuat) {
@@ -33,6 +35,4 @@ public class PhieuXuatKho extends PhieuKho {
     public String getLoaiPhieu() {
         return LOAI;
     }
-
-    public String getLyDoXuat() { return lyDoXuat; }
 }

@@ -7,6 +7,9 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
@@ -17,6 +20,8 @@ import java.time.LocalDateTime;
  */
 @Entity
 @Table(name = "DichVuThucHien")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class DichVuThucHien {
 
     @Id
@@ -47,9 +52,6 @@ public class DichVuThucHien {
 
     @Column(name = "ThoiGianThucHien", nullable = false)
     private LocalDateTime thoiGianThucHien;
-
-    protected DichVuThucHien() {
-    }
 
     private DichVuThucHien(String ma, DichVu dichVu, TaiKhoan bacSi, Integer viTriRang, LocalDateTime thoiGian) {
         if (viTriRang != null && !TinhTrangRang.laSoRangHopLe(viTriRang)) {
@@ -86,13 +88,4 @@ public class DichVuThucHien {
     public void nhapKetQua(String ketQua) {
         this.ketQua = ketQua;
     }
-
-    public String getMaDichVuThucHien() { return maDichVuThucHien; }
-    public DichVu getDichVu() { return dichVu; }
-    public TaiKhoan getBacSi() { return bacSi; }
-    public GiaiDoanDieuTri getGiaiDoan() { return giaiDoan; }
-    public LanKham getLanKham() { return lanKham; }
-    public Integer getViTriRang() { return viTriRang; }
-    public String getKetQua() { return ketQua; }
-    public LocalDateTime getThoiGianThucHien() { return thoiGianThucHien; }
 }

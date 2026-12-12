@@ -12,6 +12,9 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -21,6 +24,8 @@ import java.util.List;
 /** Kế hoạch điều trị gồm nhiều giai đoạn. */
 @Entity
 @Table(name = "KeHoachDieuTri")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class KeHoachDieuTri {
 
     @Id
@@ -47,9 +52,6 @@ public class KeHoachDieuTri {
     @OneToMany(mappedBy = "keHoach", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("thuTu")
     private List<GiaiDoanDieuTri> giaiDoans = new ArrayList<>();
-
-    protected KeHoachDieuTri() {
-    }
 
     public KeHoachDieuTri(String maKeHoach, BenhNhan benhNhan, TaiKhoan bacSi, LocalDate ngayLap) {
         this.maKeHoach = maKeHoach;
@@ -94,14 +96,4 @@ public class KeHoachDieuTri {
         long xong = giaiDoans.stream().filter(gd -> gd.getTrangThai() == TrangThaiGiaiDoan.HOAN_THANH).count();
         return (int) (xong * 100 / giaiDoans.size());
     }
-
-    // ----- Getter -----
-
-    public String getMaKeHoach() { return maKeHoach; }
-    public BenhNhan getBenhNhan() { return benhNhan; }
-    public TaiKhoan getBacSi() { return bacSi; }
-    public LocalDate getNgayLap() { return ngayLap; }
-    public BigDecimal getChiPhiDuKien() { return chiPhiDuKien; }
-    public TrangThaiKeHoach getTrangThai() { return trangThai; }
-    public List<GiaiDoanDieuTri> getGiaiDoans() { return giaiDoans; }
 }

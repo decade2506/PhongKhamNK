@@ -10,6 +10,10 @@ import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.time.LocalDate;
 import java.util.LinkedHashSet;
@@ -18,6 +22,8 @@ import java.util.Set;
 /** Một giai đoạn của kế hoạch điều trị, kèm các dịch vụ dự kiến (bảng GiaiDoan_DichVu). */
 @Entity
 @Table(name = "GiaiDoanDieuTri")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class GiaiDoanDieuTri {
 
     @Id
@@ -32,9 +38,11 @@ public class GiaiDoanDieuTri {
     private int thuTu;
 
     @Column(name = "TenGiaiDoan", nullable = false, length = 100)
+    @Setter
     private String tenGiaiDoan;
 
     @Column(name = "ThoiGianDuKien")
+    @Setter
     private LocalDate thoiGianDuKien;
 
     @Column(name = "TrangThai", nullable = false, length = 20)
@@ -45,9 +53,6 @@ public class GiaiDoanDieuTri {
             joinColumns = @JoinColumn(name = "MaGiaiDoan"),
             inverseJoinColumns = @JoinColumn(name = "MaDichVu"))
     private Set<DichVu> dichVus = new LinkedHashSet<>();
-
-    protected GiaiDoanDieuTri() {
-    }
 
     GiaiDoanDieuTri(String maGiaiDoan, KeHoachDieuTri keHoach, int thuTu, String tenGiaiDoan, LocalDate thoiGianDuKien) {
         this.maGiaiDoan = maGiaiDoan;
@@ -72,19 +77,4 @@ public class GiaiDoanDieuTri {
         this.trangThai = trangThaiMoi;
         keHoach.kiemTraHoanThanh();
     }
-
-    // ----- Getter / setter -----
-
-    public String getMaGiaiDoan() { return maGiaiDoan; }
-    public KeHoachDieuTri getKeHoach() { return keHoach; }
-    public int getThuTu() { return thuTu; }
-
-    public String getTenGiaiDoan() { return tenGiaiDoan; }
-    public void setTenGiaiDoan(String tenGiaiDoan) { this.tenGiaiDoan = tenGiaiDoan; }
-
-    public LocalDate getThoiGianDuKien() { return thoiGianDuKien; }
-    public void setThoiGianDuKien(LocalDate thoiGianDuKien) { this.thoiGianDuKien = thoiGianDuKien; }
-
-    public TrangThaiGiaiDoan getTrangThai() { return trangThai; }
-    public Set<DichVu> getDichVus() { return dichVus; }
 }

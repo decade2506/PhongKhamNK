@@ -6,6 +6,10 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 /**
  * Tài khoản người dùng. Lớp BacSi trong sơ đồ lớp được lưu chung bảng này:
@@ -13,6 +17,8 @@ import jakarta.persistence.Table;
  */
 @Entity
 @Table(name = "TaiKhoan")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class TaiKhoan {
 
     @Id
@@ -20,28 +26,30 @@ public class TaiKhoan {
     private String maTaiKhoan;
 
     @Column(name = "TenDangNhap", nullable = false, unique = true, length = 50)
+    @Setter
     private String tenDangNhap;
 
     @Column(name = "MatKhau", nullable = false)
+    @Setter
     private String matKhau;
 
     @Column(name = "HoTen", nullable = false, length = 100)
+    @Setter
     private String hoTen;
 
     @Column(name = "ThongTinLienHe", length = 100)
+    @Setter
     private String thongTinLienHe;
 
     @Column(name = "VaiTro", nullable = false, length = 30)
     private VaiTro vaiTro;
 
     @Column(name = "ChuyenMon", length = 100)
+    @Setter
     private String chuyenMon;
 
     @Column(name = "TrangThai", nullable = false, length = 20)
     private TrangThaiTaiKhoan trangThai = TrangThaiTaiKhoan.DANG_HOAT_DONG;
-
-    protected TaiKhoan() {
-    }
 
     public TaiKhoan(String maTaiKhoan, String tenDangNhap, String matKhau, String hoTen, VaiTro vaiTro) {
         this.maTaiKhoan = maTaiKhoan;
@@ -76,28 +84,4 @@ public class TaiKhoan {
     public boolean dangHoatDong() {
         return trangThai == TrangThaiTaiKhoan.DANG_HOAT_DONG;
     }
-
-    // ----- Getter / setter -----
-
-    public String getMaTaiKhoan() { return maTaiKhoan; }
-    public void setMaTaiKhoan(String maTaiKhoan) { this.maTaiKhoan = maTaiKhoan; }
-
-    public String getTenDangNhap() { return tenDangNhap; }
-    public void setTenDangNhap(String tenDangNhap) { this.tenDangNhap = tenDangNhap; }
-
-    public String getMatKhau() { return matKhau; }
-    public void setMatKhau(String matKhau) { this.matKhau = matKhau; }
-
-    public String getHoTen() { return hoTen; }
-    public void setHoTen(String hoTen) { this.hoTen = hoTen; }
-
-    public String getThongTinLienHe() { return thongTinLienHe; }
-    public void setThongTinLienHe(String thongTinLienHe) { this.thongTinLienHe = thongTinLienHe; }
-
-    public VaiTro getVaiTro() { return vaiTro; }
-
-    public String getChuyenMon() { return chuyenMon; }
-    public void setChuyenMon(String chuyenMon) { this.chuyenMon = chuyenMon; }
-
-    public TrangThaiTaiKhoan getTrangThai() { return trangThai; }
 }

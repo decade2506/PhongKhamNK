@@ -1,5 +1,6 @@
 package com.nhom8.nhakhoa.service;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
@@ -9,6 +10,7 @@ import org.springframework.stereotype.Service;
  * Gọi trong cùng transaction với thao tác lưu.
  */
 @Service
+@RequiredArgsConstructor
 public class MaSinhService {
 
     /** Bảng, cột khóa và tiền tố mã. */
@@ -39,10 +41,6 @@ public class MaSinhService {
     }
 
     private final JdbcTemplate jdbc;
-
-    public MaSinhService(JdbcTemplate jdbc) {
-        this.jdbc = jdbc;
-    }
 
     public String sinhMa(LoaiMa loai) {
         // Tên bảng/cột lấy từ enum cố định nên không có nguy cơ SQL injection.

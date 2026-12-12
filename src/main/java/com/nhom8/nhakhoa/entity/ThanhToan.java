@@ -7,6 +7,9 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -14,6 +17,8 @@ import java.time.LocalDateTime;
 /** Một đợt thanh toán của hóa đơn. Tạo qua {@link HoaDon#ghiNhanThanhToan}. */
 @Entity
 @Table(name = "ThanhToan")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class ThanhToan {
 
     @Id
@@ -34,9 +39,6 @@ public class ThanhToan {
     @Column(name = "ThoiGianThanhToan", nullable = false)
     private LocalDateTime thoiGianThanhToan;
 
-    protected ThanhToan() {
-    }
-
     ThanhToan(String maThanhToan, HoaDon hoaDon, TaiKhoan nguoiGhiNhan, BigDecimal soTien, LocalDateTime thoiGian) {
         this.maThanhToan = maThanhToan;
         this.hoaDon = hoaDon;
@@ -44,10 +46,4 @@ public class ThanhToan {
         this.soTien = soTien;
         this.thoiGianThanhToan = thoiGian;
     }
-
-    public String getMaThanhToan() { return maThanhToan; }
-    public HoaDon getHoaDon() { return hoaDon; }
-    public TaiKhoan getNguoiGhiNhan() { return nguoiGhiNhan; }
-    public BigDecimal getSoTien() { return soTien; }
-    public LocalDateTime getThoiGianThanhToan() { return thoiGianThanhToan; }
 }

@@ -2,6 +2,7 @@ package com.nhom8.nhakhoa.service;
 
 import com.nhom8.nhakhoa.config.NguoiDungDangNhap;
 import com.nhom8.nhakhoa.repository.TaiKhoanRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -10,13 +11,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 /** Nạp tài khoản theo tên đăng nhập cho Spring Security (UC01). */
 @Service
+@RequiredArgsConstructor
 public class DangNhapService implements UserDetailsService {
 
     private final TaiKhoanRepository taiKhoanRepo;
-
-    public DangNhapService(TaiKhoanRepository taiKhoanRepo) {
-        this.taiKhoanRepo = taiKhoanRepo;
-    }
 
     @Override
     @Transactional(readOnly = true)

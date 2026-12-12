@@ -9,6 +9,10 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -17,6 +21,8 @@ import java.time.LocalTime;
 /** Một ca làm việc của bác sĩ. */
 @Entity
 @Table(name = "LichLamViec")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class LichLamViec {
 
     @Id
@@ -26,19 +32,20 @@ public class LichLamViec {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "MaBacSi", nullable = false)
+    @Setter
     private TaiKhoan bacSi;
 
     @Column(name = "Ngay", nullable = false)
+    @Setter
     private LocalDate ngay;
 
     @Column(name = "GioBatDau", nullable = false)
+    @Setter
     private LocalTime gioBatDau;
 
     @Column(name = "GioKetThuc", nullable = false)
+    @Setter
     private LocalTime gioKetThuc;
-
-    protected LichLamViec() {
-    }
 
     public LichLamViec(TaiKhoan bacSi, LocalDate ngay, LocalTime gioBatDau, LocalTime gioKetThuc) {
         if (!gioKetThuc.isAfter(gioBatDau)) {
@@ -61,18 +68,4 @@ public class LichLamViec {
         LocalTime ketThuc = gio.plusMinutes(thoiLuongPhut);
         return !gio.isBefore(gioBatDau) && !ketThuc.isAfter(gioKetThuc) && ketThuc.isAfter(gio);
     }
-
-    public Integer getMaLLV() { return maLLV; }
-
-    public TaiKhoan getBacSi() { return bacSi; }
-    public void setBacSi(TaiKhoan bacSi) { this.bacSi = bacSi; }
-
-    public LocalDate getNgay() { return ngay; }
-    public void setNgay(LocalDate ngay) { this.ngay = ngay; }
-
-    public LocalTime getGioBatDau() { return gioBatDau; }
-    public void setGioBatDau(LocalTime gioBatDau) { this.gioBatDau = gioBatDau; }
-
-    public LocalTime getGioKetThuc() { return gioKetThuc; }
-    public void setGioKetThuc(LocalTime gioKetThuc) { this.gioKetThuc = gioKetThuc; }
 }

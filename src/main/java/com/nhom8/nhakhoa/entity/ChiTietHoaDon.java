@@ -9,6 +9,9 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.MapsId;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
@@ -17,6 +20,8 @@ import java.util.Objects;
 /** Một dòng hóa đơn, ứng với một dịch vụ đã thực hiện. */
 @Entity
 @Table(name = "ChiTietHoaDon")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class ChiTietHoaDon {
 
     @EmbeddedId
@@ -38,9 +43,6 @@ public class ChiTietHoaDon {
     @Column(name = "ThanhTien", nullable = false, precision = 12, scale = 2)
     private BigDecimal thanhTien;
 
-    protected ChiTietHoaDon() {
-    }
-
     ChiTietHoaDon(HoaDon hoaDon, DichVuThucHien dvth, BigDecimal donGia) {
         this.id = new Id(hoaDon.getMaHoaDon(), dvth.getMaDichVuThucHien());
         this.hoaDon = hoaDon;
@@ -55,12 +57,9 @@ public class ChiTietHoaDon {
         return thanhTien;
     }
 
-    public HoaDon getHoaDon() { return hoaDon; }
-    public DichVuThucHien getDichVuThucHien() { return dichVuThucHien; }
-    public BigDecimal getDonGia() { return donGia; }
-    public BigDecimal getThanhTien() { return thanhTien; }
-
     @Embeddable
+    @Getter
+    @NoArgsConstructor(access = AccessLevel.PROTECTED)
     public static class Id implements Serializable {
 
         @Column(name = "MaHoaDon", length = 10)
@@ -68,9 +67,6 @@ public class ChiTietHoaDon {
 
         @Column(name = "MaDVTH", length = 10)
         private String maDVTH;
-
-        protected Id() {
-        }
 
         public Id(String maHoaDon, String maDVTH) {
             this.maHoaDon = maHoaDon;

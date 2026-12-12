@@ -11,6 +11,9 @@ import jakarta.persistence.InheritanceType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
 
@@ -22,6 +25,8 @@ import java.time.LocalDate;
 @Table(name = "PhieuKho")
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 @DiscriminatorColumn(name = "LoaiPhieu", discriminatorType = DiscriminatorType.STRING, length = 10)
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public abstract class PhieuKho {
 
     @Id
@@ -42,9 +47,6 @@ public abstract class PhieuKho {
     @Column(name = "SoLuong", nullable = false)
     private int soLuong;
 
-    protected PhieuKho() {
-    }
-
     protected PhieuKho(String maPhieu, VatTuYTe vatTu, TaiKhoan nguoiLap, LocalDate ngayLap, int soLuong) {
         if (soLuong <= 0) {
             throw new IllegalArgumentException("Số lượng phải lớn hơn 0");
@@ -57,10 +59,4 @@ public abstract class PhieuKho {
     }
 
     public abstract String getLoaiPhieu();
-
-    public String getMaPhieu() { return maPhieu; }
-    public VatTuYTe getVatTu() { return vatTu; }
-    public TaiKhoan getNguoiLap() { return nguoiLap; }
-    public LocalDate getNgayLap() { return ngayLap; }
-    public int getSoLuong() { return soLuong; }
 }

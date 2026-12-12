@@ -2,6 +2,7 @@ package com.nhom8.nhakhoa.config;
 
 import com.nhom8.nhakhoa.entity.TaiKhoan;
 import com.nhom8.nhakhoa.entity.enums.VaiTro;
+import lombok.Getter;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -14,6 +15,7 @@ import java.util.List;
  * {@code sec:authentication="principal.hoTen"} để hiển thị tên.
  * Quyền có dạng ROLE_QUAN_TRI / ROLE_NHAN_VIEN / ROLE_BAC_SI.
  */
+@Getter
 public class NguoiDungDangNhap implements UserDetails {
 
     private final String maTaiKhoan;
@@ -31,10 +33,6 @@ public class NguoiDungDangNhap implements UserDetails {
         this.vaiTro = tk.getVaiTro();
         this.dangHoatDong = tk.dangHoatDong();
     }
-
-    public String getMaTaiKhoan() { return maTaiKhoan; }
-    public String getHoTen() { return hoTen; }
-    public VaiTro getVaiTro() { return vaiTro; }
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {

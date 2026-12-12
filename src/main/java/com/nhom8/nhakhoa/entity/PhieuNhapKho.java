@@ -3,12 +3,17 @@ package com.nhom8.nhakhoa.entity;
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
 
 /** Phiếu nhập kho; mỗi phiếu là một lô có hạn sử dụng riêng. */
 @Entity
 @DiscriminatorValue(PhieuNhapKho.LOAI)
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class PhieuNhapKho extends PhieuKho {
 
     public static final String LOAI = "Nhập";
@@ -18,9 +23,6 @@ public class PhieuNhapKho extends PhieuKho {
 
     @Column(name = "HanSuDung")
     private LocalDate hanSuDung;
-
-    protected PhieuNhapKho() {
-    }
 
     /** Lập phiếu nhập và tăng tồn kho của vật tư (UC31). */
     public PhieuNhapKho(String maPhieu, VatTuYTe vatTu, TaiKhoan nguoiLap, LocalDate ngayNhap, int soLuong, LocalDate hanSuDung) {
@@ -47,8 +49,6 @@ public class PhieuNhapKho extends PhieuKho {
     public String getLoaiPhieu() {
         return LOAI;
     }
-
-    public LocalDate getHanSuDung() { return hanSuDung; }
 
     public enum TinhTrangHan {
         CON_HAN("Còn hạn"),

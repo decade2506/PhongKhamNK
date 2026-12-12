@@ -11,6 +11,10 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -19,6 +23,8 @@ import java.util.List;
 /** Một lần khám: thông tin ban đầu, kết quả khám và chẩn đoán. */
 @Entity
 @Table(name = "LanKham")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class LanKham {
 
     @Id
@@ -36,18 +42,22 @@ public class LanKham {
     /** Lịch hẹn dẫn tới lần khám (nếu có). */
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "MaLichHen", unique = true)
+    @Setter
     private LichHen lichHen;
 
     @Column(name = "ThoiGianKham", nullable = false)
     private LocalDateTime thoiGianKham;
 
     @Column(name = "LyDoKham")
+    @Setter
     private String lyDoKham;
 
     @Column(name = "TrieuChung", columnDefinition = "TEXT")
+    @Setter
     private String trieuChung;
 
     @Column(name = "TinhTrangRangMieng", columnDefinition = "TEXT")
+    @Setter
     private String tinhTrangRangMieng;
 
     @Column(name = "KetQuaKham", columnDefinition = "TEXT")
@@ -59,9 +69,6 @@ public class LanKham {
     @OneToMany(mappedBy = "lanKham", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("id.soRang")
     private List<TinhTrangRang> tinhTrangRangs = new ArrayList<>();
-
-    protected LanKham() {
-    }
 
     public LanKham(String maLanKham, BenhNhan benhNhan, TaiKhoan bacSi, LocalDateTime thoiGianKham) {
         this.maLanKham = maLanKham;
@@ -87,32 +94,4 @@ public class LanKham {
         }
         tinhTrangRangs.add(new TinhTrangRang(this, soRang, tinhTrang, ghiChu));
     }
-
-    // ----- Getter / setter -----
-
-    public String getMaLanKham() { return maLanKham; }
-
-    public BenhNhan getBenhNhan() { return benhNhan; }
-
-    public TaiKhoan getBacSi() { return bacSi; }
-
-    public LichHen getLichHen() { return lichHen; }
-    public void setLichHen(LichHen lichHen) { this.lichHen = lichHen; }
-
-    public LocalDateTime getThoiGianKham() { return thoiGianKham; }
-
-    public String getLyDoKham() { return lyDoKham; }
-    public void setLyDoKham(String lyDoKham) { this.lyDoKham = lyDoKham; }
-
-    public String getTrieuChung() { return trieuChung; }
-    public void setTrieuChung(String trieuChung) { this.trieuChung = trieuChung; }
-
-    public String getTinhTrangRangMieng() { return tinhTrangRangMieng; }
-    public void setTinhTrangRangMieng(String tinhTrangRangMieng) { this.tinhTrangRangMieng = tinhTrangRangMieng; }
-
-    public String getKetQuaKham() { return ketQuaKham; }
-
-    public String getChanDoan() { return chanDoan; }
-
-    public List<TinhTrangRang> getTinhTrangRangs() { return tinhTrangRangs; }
 }

@@ -9,12 +9,18 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.time.LocalDateTime;
 
 /** Lịch hẹn khám do nhân viên tạo hoặc bệnh nhân gửi trực tuyến. */
 @Entity
 @Table(name = "LichHen")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class LichHen {
 
     @Id
@@ -24,41 +30,46 @@ public class LichHen {
     /** Trống nếu người đặt chưa có hồ sơ. */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "MaBenhNhan")
+    @Setter
     private BenhNhan benhNhan;
 
     /** Trống nếu bệnh nhân đặt trực tuyến mà chưa chọn bác sĩ. */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "MaBacSi")
+    @Setter
     private TaiKhoan bacSi;
 
     /** Nhân viên tạo; trống nếu đặt trực tuyến. */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "MaNguoiTao")
+    @Setter
     private TaiKhoan nguoiTao;
 
     @Column(name = "NgayGioHen", nullable = false)
+    @Setter
     private LocalDateTime ngayGioHen;
 
     @Column(name = "LyDoKham")
+    @Setter
     private String lyDoKham;
 
     @Column(name = "GhiChu")
+    @Setter
     private String ghiChu;
 
     @Column(name = "Nguon", nullable = false, length = 20)
     private NguonLichHen nguon;
 
     @Column(name = "HoTenLienHe", length = 100)
+    @Setter
     private String hoTenLienHe;
 
     @Column(name = "SoDienThoaiLienHe", nullable = false, length = 15)
+    @Setter
     private String soDienThoaiLienHe;
 
     @Column(name = "TrangThai", nullable = false, length = 20)
     private TrangThaiLichHen trangThai = TrangThaiLichHen.CHO_XAC_NHAN;
-
-    protected LichHen() {
-    }
 
     public LichHen(String maLichHen, NguonLichHen nguon, LocalDateTime ngayGioHen, String soDienThoaiLienHe) {
         this.maLichHen = maLichHen;
@@ -84,36 +95,4 @@ public class LichHen {
     public boolean daHuy() {
         return trangThai == TrangThaiLichHen.DA_HUY;
     }
-
-    // ----- Getter / setter -----
-
-    public String getMaLichHen() { return maLichHen; }
-
-    public BenhNhan getBenhNhan() { return benhNhan; }
-    public void setBenhNhan(BenhNhan benhNhan) { this.benhNhan = benhNhan; }
-
-    public TaiKhoan getBacSi() { return bacSi; }
-    public void setBacSi(TaiKhoan bacSi) { this.bacSi = bacSi; }
-
-    public TaiKhoan getNguoiTao() { return nguoiTao; }
-    public void setNguoiTao(TaiKhoan nguoiTao) { this.nguoiTao = nguoiTao; }
-
-    public LocalDateTime getNgayGioHen() { return ngayGioHen; }
-    public void setNgayGioHen(LocalDateTime ngayGioHen) { this.ngayGioHen = ngayGioHen; }
-
-    public String getLyDoKham() { return lyDoKham; }
-    public void setLyDoKham(String lyDoKham) { this.lyDoKham = lyDoKham; }
-
-    public String getGhiChu() { return ghiChu; }
-    public void setGhiChu(String ghiChu) { this.ghiChu = ghiChu; }
-
-    public NguonLichHen getNguon() { return nguon; }
-
-    public String getHoTenLienHe() { return hoTenLienHe; }
-    public void setHoTenLienHe(String hoTenLienHe) { this.hoTenLienHe = hoTenLienHe; }
-
-    public String getSoDienThoaiLienHe() { return soDienThoaiLienHe; }
-    public void setSoDienThoaiLienHe(String soDienThoaiLienHe) { this.soDienThoaiLienHe = soDienThoaiLienHe; }
-
-    public TrangThaiLichHen getTrangThai() { return trangThai; }
 }

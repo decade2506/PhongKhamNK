@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head th:replace="~{fragments/head :: head('Không có quyền truy cập')}"></head>
+<body>
+<div class="nk-error">
+    <div style="max-width: 440px">
+        <i class="bi bi-shield-lock text-secondary" style="font-size: 2.5rem"></i>
+        <div class="ma my-2">403</div>
+        <h1 class="h4 fw-bold">Không có quyền truy cập</h1>
+        <p class="text-secondary">Bạn không có quyền truy cập chức năng này. Nếu cần, hãy liên hệ quản trị viên để được cấp quyền.</p>
+        <a th:href="@{/}" class="btn btn-primary"><i class="bi bi-house me-1"></i> Về trang chủ</a>
+    </div>
+</div>
+</body>
+</html>

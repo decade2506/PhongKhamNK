@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<!--
+  Khung trang dùng chung (sidebar + topbar). Cách dùng trong một trang:
+    <html th:replace="~{fragments/layout :: layout('Bệnh nhân', ~{::main})}">
+    ...
+    <main> nội dung trang </main>
+-->
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="vi" th:fragment="layout(tieuDe, noiDung)">
+<head th:replace="~{fragments/head :: head(${tieuDe})}"></head>
+<body>
+
+<!-- ===== Sidebar: thường trực trên màn hình lớn, thành offcanvas trên điện thoại ===== -->
+<aside class="nk-sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="sidebar" aria-label="Menu chính">
+    <div class="d-flex align-items-center">
+        <a class="nk-brand flex-grow-1" th:href="@{/}">
+            <span class="nk-brand-logo"><img th:src="@{/img/logo.svg}" alt=""></span>
+            <span>Nha khoa<small>Quản lý phòng khám</small></span>
+        </a>
+        <button type="button" class="btn-close d-lg-none me-3" data-bs-dismiss="offcanvas" data-bs-target="#sidebar"
+                aria-label="Đóng menu"></button>
+    </div>
+
+    <nav class="nk-nav">
+        <a class="nk-nav-link" th:href="@{/}" th:classappend="${duongDan == '/'} ? 'active'">
+            <i class="bi bi-grid-1x2"></i> Trang chủ
+        </a>
+
+        <!-- Bác sĩ -->
+        <th:block sec:authorize="hasRole('BAC_SI')">
+            <div class="nk-nav-title">Khám &amp; điều trị</div>
+            <a class="nk-nav-link" th:href="@{/kham}" th:classappend="${#strings.startsWith(duongDan, '/kham')} ? 'active'">
+                <i class="bi bi-clipboard2-pulse"></i> Bệnh nhân hôm nay
+            </a>
+            <a class="nk-nav-link" th:href="@{/ke-hoach}" th:classappend="${#strings.startsWith(duongDan, '/ke-hoach')} ? 'active'">
+                <i class="bi bi-journal-medical"></i> Hồ sơ điều trị
+            </a>
+        </th:block>
+
+        <!-- Nhân viên + bác sĩ -->
+        <th:block sec:authorize="hasAnyRole('NHAN_VIEN', 'BAC_SI')">
+            <div class="nk-nav-title">Tiếp đón</div>
+            <a class="nk-nav-link" th:href="@{/benh-nhan}" th:classappend="${#strings.startsWith(duongDan, '/benh-nhan')} ? 'active'">
+                <i class="bi bi-people"></i> Bệnh nhân
+            </a>
+            <a class="nk-nav-link" th:href="@{/lich-hen}" th:classappend="${#strings.startsWith(duongDan, '/lich-hen')} ? 'active'">
+                <i class="bi bi-calendar-check"></i> Lịch hẹn
+            </a>
+        </th:block>
+
+        <!-- Nhân viên -->
+        <th:block sec:authorize="hasRole('NHAN_VIEN')">
+            <div class="nk-nav-title">Thu ngân &amp; kho</div>
+            <a class="nk-nav-link" th:href="@{/hoa-don}" th:classappend="${#strings.startsWith(duongDan, '/hoa-don')} ? 'active'">
+                <i class="bi bi-receipt"></i> Hóa đơn
+            </a>
+            <a class="nk-nav-link" th:href="@{/dich-vu}" th:classappend="${#strings.startsWith(duongDan, '/dich-vu')} ? 'active'">
+                <i class="bi bi-tags"></i> Dịch vụ
+            </a>
+            <a class="nk-nav-link" th:href="@{/kho}" th:classappend="${#strings.startsWith(duongDan, '/kho')} ? 'active'">
+                <i class="bi bi-box-seam"></i> Kho vật tư
+            </a>
+        </th:block>
+
+        <!-- Quản trị viên -->
+        <th:block sec:authorize="hasRole('QUAN_TRI')">
+            <div class="nk-nav-title">Quản trị</div>
+            <a class="nk-nav-link" th:href="@{/tai-khoan}" th:classappend="${#strings.startsWith(duongDan, '/tai-khoan')} ? 'active'">
+                <i class="bi bi-person-gear"></i> Tài khoản
+            </a>
+        </th:block>
+
+        <div class="nk-nav-title">Chung</div>
+        <a class="nk-nav-link" th:href="@{/lich-lam-viec}" th:classappend="${#strings.startsWith(duongDan, '/lich-lam-viec')} ? 'active'">
+            <i class="bi bi-calendar-week"></i> Lịch làm việc
+        </a>
+    </nav>
+</aside>
+
+<!-- ===== Phần chính ===== -->
+<div class="nk-main">
+    <header class="nk-topbar">
+        <button class="btn btn-light d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar"
+                aria-controls="sidebar" aria-label="Mở menu">
+            <i class="bi bi-list fs-5"></i>
+        </button>
+        <h1 th:text="${tieuDe}">Tiêu đề</h1>
+
+        <div class="dropdown" sec:authorize="isAuthenticated()">
+            <button class="nk-user-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <span class="nk-avatar" th:text="${@ui.chuCaiDau(#authentication.principal.hoTen)}">A</span>
+                <span class="d-none d-sm-block">
+                    <span class="ten d-block" sec:authentication="principal.hoTen">Họ tên</span>
+                    <span class="vai-tro" th:text="${@ui.nhan(#authentication.principal.vaiTro)}">Vai trò</span>
+                </span>
+                <i class="bi bi-chevron-down small text-secondary"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                <li class="px-3 py-2 d-sm-none">
+                    <div class="fw-semibold" sec:authentication="principal.hoTen">Họ tên</div>
+                    <div class="small text-secondary" th:text="${@ui.nhan(#authentication.principal.vaiTro)}">Vai trò</div>
+                </li>
+                <li class="d-sm-none"><hr class="dropdown-divider"></li>
+                <li>
+                    <form th:action="@{/logout}" method="post">
+                        <button class="dropdown-item text-danger" type="submit">
+                            <i class="bi bi-box-arrow-right me-2"></i>Đăng xuất
+                        </button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </header>
+
+    <div class="nk-content">
+        <!-- Thông báo kết quả thao tác (flash attribute "thanhCong" / "loi") -->
+        <div th:if="${thanhCong}" class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2"
+             role="alert" data-tu-an>
+            <i class="bi bi-check-circle-fill"></i>
+            <span th:text="${thanhCong}">Thành công</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+        </div>
+        <div th:if="${loi}" class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <span th:text="${loi}">Lỗi</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+        </div>
+
+        <th:block th:replace="${noiDung}"></th:block>
+    </div>
+</div>
+
+<!-- ===== Hộp thoại xác nhận dùng chung (xem static/js/app.js) ===== -->
+<div class="modal fade" id="xacNhanModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold" data-role="tieu-de">Xác nhận thao tác</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body text-secondary" data-role="noi-dung">Bạn có chắc chắn?</div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Quay lại</button>
+                <button type="button" class="btn btn-primary" data-role="dong-y">Đồng ý</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

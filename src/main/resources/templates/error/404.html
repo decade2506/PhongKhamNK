@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head th:replace="~{fragments/head :: head('Không tìm thấy trang')}"></head>
+<body>
+<div class="nk-error">
+    <div style="max-width: 440px">
+        <i class="bi bi-signpost-split text-secondary" style="font-size: 2.5rem"></i>
+        <div class="ma my-2">404</div>
+        <h1 class="h4 fw-bold">Không tìm thấy trang</h1>
+        <p class="text-secondary">Trang bạn tìm không tồn tại hoặc chức năng này chưa được xây dựng.</p>
+        <a th:href="@{/}" class="btn btn-primary"><i class="bi bi-house me-1"></i> Về trang chủ</a>
+    </div>
+</div>
+</body>
+</html>

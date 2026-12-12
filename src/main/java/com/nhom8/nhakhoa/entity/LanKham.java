@@ -18,6 +18,7 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 /** Một lần khám: thông tin ban đầu, kết quả khám và chẩn đoán. */
@@ -82,6 +83,11 @@ public class LanKham {
     public void ghiNhanKetQuaChanDoan(String ketQuaKham, String chanDoan) {
         this.ketQuaKham = ketQuaKham;
         this.chanDoan = chanDoan;
+    }
+
+    /** Bỏ tình trạng của các răng không có trong danh sách (bác sĩ bỏ đánh dấu trên sơ đồ răng). */
+    public void chiGiuTinhTrangRang(Collection<Integer> cacSoRang) {
+        tinhTrangRangs.removeIf(r -> !cacSoRang.contains(r.getSoRang()));
     }
 
     /** Thêm hoặc cập nhật tình trạng của một răng trong lần khám. */

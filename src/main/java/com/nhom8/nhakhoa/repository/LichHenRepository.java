@@ -65,4 +65,14 @@ public interface LichHenRepository extends JpaRepository<LichHen, String> {
                           @Param("tu") LocalDateTime tu, @Param("den") LocalDateTime den, Pageable pageable);
 
     long countByTrangThai(TrangThaiLichHen trangThai);
+
+    /** Lịch hẹn theo trạng thái trong khoảng [tu, den), kèm bệnh nhân và bác sĩ; maBacSi null = mọi bác sĩ. */
+    @Query("""
+            SELECT l FROM LichHen l LEFT JOIN FETCH l.benhNhan JOIN FETCH l.bacSi b
+            WHERE l.trangThai = :trangThai AND l.ngayGioHen >= :tu AND l.ngayGioHen < :den
+              AND (:maBacSi IS NULL OR b.maTaiKhoan = :maBacSi)
+            ORDER BY l.ngayGioHen
+            """)
+    List<LichHen> theoTrangThaiTrongKhoang(@Param("maBacSi") String maBacSi, @Param("trangThai") TrangThaiLichHen trangThai,
+                                           @Param("tu") LocalDateTime tu, @Param("den") LocalDateTime den);
 }

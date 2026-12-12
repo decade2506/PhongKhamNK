@@ -16,6 +16,7 @@ public class MaSinhService {
     /** Bảng, cột khóa và tiền tố mã. */
     public enum LoaiMa {
         TAI_KHOAN("TaiKhoan", "MaTaiKhoan", "TK"),
+        LICH_LAM_VIEC("LichLamViec", "MaLLV", "LLV"),
         BENH_NHAN("BenhNhan", "MaBenhNhan", "BN"),
         LICH_HEN("LichHen", "MaLichHen", "LH"),
         LAN_KHAM("LanKham", "MaLanKham", "LK"),

@@ -113,7 +113,7 @@ public class LichLamViecController {
     }
 
     @PostMapping("/{maLLV}/xoa")
-    public String xoa(@PathVariable Integer maLLV,
+    public String xoa(@PathVariable String maLLV,
                       @RequestParam(required = false) String bacSi,
                       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate tuan,
                       RedirectAttributes ra) {

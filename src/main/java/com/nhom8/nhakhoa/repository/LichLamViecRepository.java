@@ -9,7 +9,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 
-public interface LichLamViecRepository extends JpaRepository<LichLamViec, Integer> {
+public interface LichLamViecRepository extends JpaRepository<LichLamViec, String> {
     List<LichLamViec> findByBacSi_MaTaiKhoanAndNgayOrderByGioBatDau(String maBacSi, LocalDate ngay);
 
     /** Các ca trong khoảng ngày, kèm bác sĩ; maBacSi null = mọi bác sĩ. */

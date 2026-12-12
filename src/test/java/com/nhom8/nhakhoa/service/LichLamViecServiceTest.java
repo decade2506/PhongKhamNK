@@ -54,6 +54,11 @@ class LichLamViecServiceTest {
         // Ca chiều không giao với ca sáng thì tạo được
         KetQuaTaoCa chieu = service.taoHangLoat(form(thuHai, thuHai, "13:30", "17:30", thu));
         assertThat(chieu).isEqualTo(new KetQuaTaoCa(1, 0));
+
+        // Mã ca theo mục 3.5.3.2: VARCHAR(10) có tiền tố, không trùng nhau
+        List<String> cacMa = service.trongKhoang(BAC_SI, thuHai, thuHai.plusDays(13)).stream()
+                .map(LichLamViec::getMaLLV).toList();
+        assertThat(cacMa).hasSize(7).doesNotHaveDuplicates().allMatch(ma -> ma.matches("LLV\\d{4,7}"));
     }
 
     @Test

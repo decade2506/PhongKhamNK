@@ -41,7 +41,7 @@ class LichHenServiceTest {
 
     @BeforeEach
     void taoCaSang() {
-        lichLamViecRepo.save(new LichLamViec(taiKhoanService.lay(BAC_SI), NGAY, LocalTime.of(8, 0), LocalTime.of(12, 0)));
+        lichLamViecRepo.save(new LichLamViec("LLV9001", taiKhoanService.lay(BAC_SI), NGAY, LocalTime.of(8, 0), LocalTime.of(12, 0)));
     }
 
     private static LichHenForm formCoHoSo(String maBenhNhan, String gio) {

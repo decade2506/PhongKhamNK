@@ -118,5 +118,10 @@ class CoSoDuLieuTest {
     void lichLamViecMauCoDuLieu() {
         Integer soCa = jdbc.queryForObject("SELECT COUNT(*) FROM LichLamViec WHERE Ngay >= CURDATE()", Integer.class);
         assertThat(soCa).isPositive();
+
+        // V6: mã ca cũ (số tự tăng) đã đổi sang dạng LLV0001
+        Integer saiDinhDang = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM LichLamViec WHERE MaLLV NOT REGEXP '^LLV[0-9]{4,7}$'", Integer.class);
+        assertThat(saiDinhDang).isZero();
     }
 }

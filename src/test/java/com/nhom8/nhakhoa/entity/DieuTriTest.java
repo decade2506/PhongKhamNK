@@ -69,7 +69,7 @@ class DieuTriTest {
 
     @Test
     void kiemTraTrongCaLamViec() {
-        LichLamViec ca = new LichLamViec(bacSi, homNay, LocalTime.of(8, 0), LocalTime.of(12, 0));
+        LichLamViec ca = new LichLamViec("LLV0001", bacSi, homNay, LocalTime.of(8, 0), LocalTime.of(12, 0));
         assertThat(ca.kiemTraTrongCa(homNay.atTime(8, 0), 30)).isTrue();
         assertThat(ca.kiemTraTrongCa(homNay.atTime(11, 30), 30)).isTrue();
         assertThat(ca.kiemTraTrongCa(homNay.atTime(11, 45), 30)).isFalse();

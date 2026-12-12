@@ -3,8 +3,6 @@ package com.nhom8.nhakhoa.entity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
@@ -26,9 +24,8 @@ import java.time.LocalTime;
 public class LichLamViec {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "MaLLV")
-    private Integer maLLV;
+    @Column(name = "MaLLV", length = 10)
+    private String maLLV;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "MaBacSi", nullable = false)
@@ -47,10 +44,11 @@ public class LichLamViec {
     @Setter
     private LocalTime gioKetThuc;
 
-    public LichLamViec(TaiKhoan bacSi, LocalDate ngay, LocalTime gioBatDau, LocalTime gioKetThuc) {
+    public LichLamViec(String maLLV, TaiKhoan bacSi, LocalDate ngay, LocalTime gioBatDau, LocalTime gioKetThuc) {
         if (!gioKetThuc.isAfter(gioBatDau)) {
             throw new IllegalArgumentException("Giờ kết thúc ca phải sau giờ bắt đầu");
         }
+        this.maLLV = maLLV;
         this.bacSi = bacSi;
         this.ngay = ngay;
         this.gioBatDau = gioBatDau;

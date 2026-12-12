@@ -39,7 +39,7 @@ class LichHenControllerTest {
     @Autowired TaiKhoanService taiKhoanService;
 
     private void taoCaSang() {
-        lichLamViecRepo.save(new LichLamViec(taiKhoanService.lay("TK0006"), NGAY, LocalTime.of(8, 0), LocalTime.of(12, 0)));
+        lichLamViecRepo.save(new LichLamViec("LLV9001", taiKhoanService.lay("TK0006"), NGAY, LocalTime.of(8, 0), LocalTime.of(12, 0)));
     }
 
     // ----- Nhân viên -----

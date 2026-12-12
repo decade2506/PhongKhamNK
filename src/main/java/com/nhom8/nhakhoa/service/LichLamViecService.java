@@ -6,6 +6,7 @@ import com.nhom8.nhakhoa.entity.TaiKhoan;
 import com.nhom8.nhakhoa.entity.enums.TrangThaiLichHen;
 import com.nhom8.nhakhoa.repository.LichHenRepository;
 import com.nhom8.nhakhoa.repository.LichLamViecRepository;
+import com.nhom8.nhakhoa.service.MaSinhService.LoaiMa;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,8 +16,8 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 /**
- * Thiết lập ca làm việc của bác sĩ. Báo cáo không có use case riêng, nhưng UC12
- * (kiểm tra lịch làm việc) cần ca được "thiết lập sẵn trong hệ thống".
+ * UC38: nhân viên phòng khám thiết lập lịch làm việc (ca làm việc) của bác sĩ.
+ * Lịch làm việc là căn cứ để tính khung giờ còn trống khi xếp lịch hẹn (UC12).
  */
 @Service
 @RequiredArgsConstructor
@@ -29,6 +30,7 @@ public class LichLamViecService {
     private final LichLamViecRepository lichLamViecRepo;
     private final LichHenRepository lichHenRepo;
     private final TaiKhoanService taiKhoanService;
+    private final MaSinhService maSinh;
 
     @Transactional(readOnly = true)
     public List<LichLamViec> trongKhoang(String maBacSi, LocalDate tu, LocalDate den) {
@@ -64,14 +66,16 @@ public class LichLamViecService {
                 boQua++;
                 continue;
             }
-            lichLamViecRepo.save(new LichLamViec(bacSi, d, form.getGioBatDau(), form.getGioKetThuc()));
+            // saveAndFlush để lần sinh mã kế tiếp (đọc bằng JDBC) thấy ca vừa lưu
+            lichLamViecRepo.saveAndFlush(new LichLamViec(maSinh.sinhMa(LoaiMa.LICH_LAM_VIEC), bacSi, d,
+                    form.getGioBatDau(), form.getGioKetThuc()));
             daTao++;
         }
         return new KetQuaTaoCa(daTao, boQua);
     }
 
     /** Xóa ca; không cho xóa nếu trong ca đã có lịch hẹn chưa hủy. */
-    public void xoa(Integer maLLV) {
+    public void xoa(String maLLV) {
         LichLamViec ca = lichLamViecRepo.findById(maLLV)
                 .orElseThrow(() -> new KhongTimThayException("Không tìm thấy ca làm việc"));
         boolean coLichHen = lichHenRepo.existsByBacSi_MaTaiKhoanAndTrangThaiNotAndNgayGioHenGreaterThanEqualAndNgayGioHenLessThan(

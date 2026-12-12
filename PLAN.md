@@ -1,0 +1,124 @@
+# Kế hoạch xây dựng — Phần mềm Quản lý Phòng khám Nha khoa
+
+Nguồn yêu cầu: `UML_QuanLyPhongKhamNhaKhoa_ĐHKH.docx` (37 use case, 16 bảng ở mục 3.5).
+
+## Stack đã chốt
+- Java 25 (`<java.version>25</java.version>`, chạy được trên JDK 27 đã cài) + **Spring Boot 4.2** (dùng Maven Wrapper `mvnw`, không cần cài Maven)
+- Spring Web, Thymeleaf, Spring Data JPA, Spring Security (BCrypt), Validation
+- **MySQL 8** chạy bằng Docker (`docker-compose.yml`), `utf8mb4`
+- **Flyway** quản lý schema: SQL viết tay theo mục 3.5, giữ nguyên các `CHECK`. Hibernate chỉ `ddl-auto=validate`
+- Bootstrap 5 + Bootstrap Icons (CDN), HTMX cho vài chỗ cần cập nhật một phần trang (khung giờ trống, tính tiền)
+- Package: `com.nhom8.nhakhoa`, chia theo tầng: `entity`, `repository`, `service`, `controller`, `dto`, `config`
+
+## Quy ước chung
+- Mã dạng `VARCHAR(10)` có tiền tố: `TK0001`, `BN0001`, `LH0001`, `LK0001`, `KH0001`, `GD0001`, `DV0001`, `DVTH0001`, `HD0001`, `TT0001`, `VT0001`, `PK0001`. Có một `MaSinhService` để sinh mã kế tiếp.
+- Trạng thái lưu tiếng Việt trong DB (khớp `CHECK`), trong Java là `enum` + `AttributeConverter`.
+- Không xóa cứng lịch hẹn và hóa đơn: chỉ đổi trạng thái sang "Đã hủy".
+- Thao tác quan trọng (hủy lịch, ngưng dịch vụ, hủy hóa đơn, xuất kho, khóa tài khoản) luôn có modal xác nhận và flash message kết quả.
+- Mỗi giai đoạn bên dưới kết thúc bằng: chạy được, `./mvnw test` xanh, 1 commit.
+
+---
+
+## Giai đoạn 0 — Khởi tạo project
+- [x] Tạo project Maven (Group `com.nhom8`, Artifact `nhakhoa`) + Maven Wrapper
+- [x] `.gitignore` (target/, .idea/, .settings/, .classpath, .project, *.log)
+- [x] `docker-compose.yml`: MySQL 8.4, DB `nhakhoa`, charset `utf8mb4_unicode_ci`
+- [x] `application.properties` kết nối DB (ghi đè được bằng biến môi trường `DB_*`), Flyway bật
+- [x] Cập nhật `README.md`: cách chạy (`docker compose up -d`, `./mvnw spring-boot:run`). Tài khoản mẫu bổ sung ở giai đoạn 1
+- [x] Chuyển file .docx vào `docs/`
+
+**Xong khi:** `./mvnw spring-boot:run` khởi động được, kết nối được MySQL.
+
+## Giai đoạn 1 — CSDL + Entity
+- [ ] `V1__schema.sql`: 16 bảng đúng mục 3.5 (PK, FK, UNIQUE, CHECK, kể cả CHECK "chỉ một trong MaGiaiDoan/MaLanKham" của `DichVuThucHien` và CHECK của `PhieuKho`)
+- [ ] `V2__seed.sql`: 1 admin, 2 nhân viên, 3 bác sĩ, lịch làm việc mẫu, ~10 dịch vụ, ~10 vật tư, vài bệnh nhân
+- [ ] 16 entity JPA + quan hệ (khóa kép cho `TinhTrangRang`, `GiaiDoan_DichVu`, `ChiTietHoaDon` dùng `@EmbeddedId`)
+- [ ] Enum trạng thái + converter
+- [ ] Repository cho từng entity
+- [ ] Test: context load với `ddl-auto=validate` (chứng minh entity khớp schema)
+
+## Giai đoạn 2 — Bảo mật + khung giao diện (UC01)
+- [ ] `SecurityConfig`: form login, BCrypt, 3 vai trò `QUAN_TRI`, `NHAN_VIEN`, `BAC_SI`
+- [ ] `UserDetailsService` đọc `TaiKhoan`; tài khoản "Bị khóa" thì không đăng nhập được, có thông báo riêng
+- [ ] Mở công khai: `/login`, `/dat-lich/**`, `/css/**`, `/js/**`
+- [ ] Phân quyền URL theo module (bảng ở cuối file)
+- [ ] `layout.html`: sidebar theo vai trò, topbar có tên người dùng + đăng xuất, vùng flash message, modal xác nhận dùng chung
+- [ ] Fragment dùng chung: badge trạng thái, phân trang, ô tìm kiếm
+- [ ] Trang `/login` + trang chủ theo vai trò (dashboard đơn giản)
+
+## Giai đoạn 3 — Người dùng & phân quyền (UC35–37)
+- [ ] Danh sách tài khoản, tạo mới, xem, cập nhật (kiểm tra trùng tên đăng nhập)
+- [ ] Gán vai trò; trường "Chuyên môn" chỉ hiện khi là bác sĩ
+- [ ] Khóa / kích hoạt (không cho tự khóa chính mình)
+- [ ] Quản lý lịch làm việc bác sĩ (`LichLamViec`): tài liệu không có use case riêng nhưng UC12 cần dữ liệu này, tạm làm màn hình đơn giản cho admin/nhân viên
+
+## Giai đoạn 4 — Bệnh nhân (UC02–04)
+- [ ] Thêm bệnh nhân; nếu trùng số điện thoại thì báo và đưa sang trang cập nhật (UC02 extend bởi UC03)
+- [ ] Cập nhật bệnh nhân
+- [ ] Tra cứu theo mã / họ tên / SĐT / CCCD, có phân trang
+- [ ] Trang hồ sơ bệnh nhân dạng tab (Thông tin | Lịch sử khám | Dịch vụ chẩn đoán | Tiến trình | Hóa đơn). Các tab sau để trống, làm ở giai đoạn 7–8
+
+## Giai đoạn 5 — Lịch hẹn (UC08–13)
+- [ ] `LichHenService.timKhungGioTrong(bacSi, ngay)`: lấy ca làm việc, trừ lịch hẹn chưa hủy (UC12)
+- [ ] Tạo lịch hẹn (UC08): chọn bệnh nhân hoặc nhập tên + SĐT, chọn bác sĩ + ngày, HTMX nạp khung giờ trống, lưu ở trạng thái "Chờ xác nhận"
+- [ ] Trang công khai `/dat-lich` (UC09): tối ưu cho điện thoại, kiểm tra định dạng SĐT, không lộ dữ liệu khác
+- [ ] Xác nhận / hủy (UC10): kiểm tra trùng lại khi xác nhận; lịch đã hủy giữ lại và giải phóng khung giờ
+- [ ] Cập nhật lịch hẹn (UC11), chặn khi đã hủy
+- [ ] Tra cứu (UC13): lọc theo bệnh nhân, bác sĩ, trạng thái, khoảng ngày; có tab riêng cho "Chờ xác nhận"
+- [ ] Unit test: trùng khung giờ, lịch hủy không tính là trùng, ngoài ca làm việc bị từ chối
+
+## Giai đoạn 6 — Dịch vụ (UC20–22)
+- [ ] Danh sách, thêm (kiểm tra trùng tên), cập nhật thông tin và giá
+- [ ] Ngưng / kích hoạt; dịch vụ ngưng không được chọn trong kế hoạch điều trị mới
+
+## Giai đoạn 7 — Khám & điều trị (UC14–19, rồi hoàn thiện UC05–07)
+- [ ] Danh sách "bệnh nhân hôm nay" của bác sĩ (lịch đã xác nhận trong ngày) + tìm bệnh nhân đến trực tiếp
+- [ ] Ghi nhận lần khám (UC14): lý do, triệu chứng, tình trạng ban đầu
+- [ ] Kết quả và chẩn đoán (UC15): sơ đồ răng (32 răng, ký hiệu FDI) bấm vào từng răng để ghi `TinhTrangRang`
+- [ ] Lập kế hoạch điều trị (UC16): nhiều giai đoạn, mỗi giai đoạn chọn dịch vụ đang hoạt động, tự tính chi phí dự kiến
+- [ ] Ghi nhận dịch vụ đã thực hiện (UC17): gắn lần khám **hoặc** giai đoạn, vị trí răng, bác sĩ, thời gian, kết quả (X-quang)
+- [ ] Cập nhật trạng thái giai đoạn (UC18) theo sơ đồ trạng thái 2.3.3
+- [ ] Tra cứu hồ sơ điều trị (UC19)
+- [ ] Hoàn thiện các tab hồ sơ bệnh nhân: lịch sử khám (UC05), dịch vụ chẩn đoán (UC06), tiến trình dạng timeline (UC07)
+
+## Giai đoạn 8 — Hóa đơn & thanh toán (UC23–28)
+- [ ] Lập hóa đơn (UC23): chọn các DVTH chưa lập hóa đơn của bệnh nhân, giá lấy từ bảng giá tại thời điểm lập
+- [ ] Ghi nhận thanh toán nhiều đợt (UC27): số tiền ≤ còn nợ, thời gian = giờ hệ thống, tự cập nhật trạng thái hóa đơn
+- [ ] Hủy hóa đơn (UC24): chỉ khi chưa có thanh toán
+- [ ] Tra cứu, đối chiếu (UC25); xem đã trả / còn nợ (UC26, UC28) trên chi tiết hóa đơn và danh sách
+- [ ] Unit test: tính còn nợ, chặn trả vượt, chặn hủy khi đã có thanh toán, chuyển trạng thái hóa đơn
+
+## Giai đoạn 9 — Kho vật tư (UC29–34)
+- [ ] Thêm / cập nhật vật tư (kiểm tra trùng)
+- [ ] Phiếu nhập (UC31): mỗi phiếu nhập là một lô, có hạn sử dụng; cộng tồn
+- [ ] Phiếu xuất (UC32): bắt buộc lý do, không xuất vượt tồn khả dụng; trừ tồn
+- [ ] Tồn kho (UC33): lọc theo loại, highlight dưới mức tối thiểu
+- [ ] Hạn sử dụng (UC34): sắp hết hạn / đã hết hạn / cần thanh lý
+- [ ] Badge cảnh báo kho trên dashboard
+- [ ] Unit test: cập nhật tồn khi nhập/xuất, chặn xuất vượt
+
+## Giai đoạn 10 — Hoàn thiện
+- [ ] Dashboard theo vai trò (lịch hôm nay, yêu cầu chờ xác nhận, hóa đơn còn nợ, cảnh báo kho)
+- [ ] Rà validation cho mọi form, trang lỗi 403/404
+- [ ] Kiểm tra responsive, nhất là `/dat-lich` trên điện thoại
+- [ ] Chụp màn hình các trang để đưa vào mục **3.6 Thiết kế giao diện**
+- [ ] Đối chiếu lại 37 use case, đánh dấu cái nào đã làm
+
+---
+
+## Phân quyền theo URL
+| Đường dẫn | Quản trị viên | Nhân viên | Bác sĩ |
+|---|:-:|:-:|:-:|
+| `/tai-khoan/**` | ✓ | | |
+| `/lich-lam-viec/**` | ✓ | ✓ | xem |
+| `/benh-nhan/**` | | ✓ | xem |
+| `/lich-hen/**` | | ✓ | xem |
+| `/kham/**`, `/ke-hoach/**` | | xem, ghi DVTH | ✓ |
+| `/dich-vu/**`, `/hoa-don/**`, `/kho/**` | | ✓ | |
+| `/dat-lich/**` | công khai | | |
+
+## Câu hỏi còn mở (sẽ tự giả định nếu chưa có câu trả lời)
+1. **Độ dài một khung giờ hẹn:** giả định 30 phút.
+2. **Ai nhập lịch làm việc bác sĩ:** giả định admin và nhân viên (giai đoạn 3).
+3. **Yêu cầu đặt lịch trực tuyến từ người chưa có hồ sơ:** lưu tên + SĐT trên `LichHen`, `MaBenhNhan` để NULL; khi bệnh nhân đến thì nhân viên tạo hồ sơ và gắn vào.
+4. **Có commit file .docx vào repo không:** giả định có, để trong `docs/`.

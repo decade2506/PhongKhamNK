@@ -36,7 +36,8 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/lich-lam-viec").hasAnyRole(QUAN_TRI, NHAN_VIEN, BAC_SI)
                 .requestMatchers("/lich-lam-viec/**").hasAnyRole(QUAN_TRI, NHAN_VIEN)
 
-                // Bệnh nhân, lịch hẹn: nhân viên quản lý, bác sĩ xem
+                // Bệnh nhân, lịch hẹn: nhân viên quản lý, bác sĩ xem (không mở được form thêm/sửa)
+                .requestMatchers(HttpMethod.GET, "/benh-nhan/them", "/benh-nhan/*/sua").hasRole(NHAN_VIEN)
                 .requestMatchers(HttpMethod.GET, "/benh-nhan/**", "/lich-hen/**").hasAnyRole(NHAN_VIEN, BAC_SI)
                 .requestMatchers("/benh-nhan/**", "/lich-hen/**").hasRole(NHAN_VIEN)
 

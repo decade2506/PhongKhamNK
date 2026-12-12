@@ -9,6 +9,7 @@ import java.math.BigDecimal;
 import java.text.NumberFormat;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.Period;
 import java.util.Locale;
 import java.util.Map;
 
@@ -62,6 +63,11 @@ public class GiaoDienHelper {
         }
         NumberFormat nf = NumberFormat.getIntegerInstance(VI);
         return nf.format(soTien) + " ₫";
+    }
+
+    /** Tuổi tính đến hôm nay; null nếu chưa có ngày sinh. */
+    public Integer tuoi(LocalDate ngaySinh) {
+        return ngaySinh == null ? null : Period.between(ngaySinh, LocalDate.now()).getYears();
     }
 
     /** Tên thứ ngắn: thứ hai → "T2", chủ nhật → "CN". */

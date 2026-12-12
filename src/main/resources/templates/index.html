@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/layout :: layout('Trang chủ', ~{::main})}" lang="vi">
+<body>
+<main>
+    <section class="nk-welcome mb-4">
+        <p class="small text-uppercase fw-semibold opacity-75 mb-2"
+           th:text="${#temporals.format(#temporals.createToday(), 'EEEE, dd/MM/yyyy')}">Thứ bảy, 12/12/2026</p>
+        <h2>Xin chào, <span sec:authentication="principal.hoTen">Họ tên</span></h2>
+        <p th:text="'Bạn đang đăng nhập với vai trò ' + ${@ui.nhan(#authentication.principal.vaiTro)} + '.'">Vai trò</p>
+    </section>
+
+    <h2 class="h6 fw-bold text-secondary text-uppercase mb-3">Truy cập nhanh</h2>
+    <div class="row g-3">
+
+        <!-- Nhân viên phòng khám -->
+        <th:block sec:authorize="hasRole('NHAN_VIEN')">
+            <div class="col-sm-6 col-xl-4">
+                <a class="nk-quick" th:href="@{/benh-nhan/them}">
+                    <span class="nk-quick-icon"><i class="bi bi-person-plus"></i></span>
+                    <span><strong>Thêm bệnh nhân</strong><span>Tạo hồ sơ cho bệnh nhân mới</span></span>
+                </a>
+            </div>
+            <div class="col-sm-6 col-xl-4">
+                <a class="nk-quick" th:href="@{/lich-hen/tao}">
+                    <span class="nk-quick-icon"><i class="bi bi-calendar-plus"></i></span>
+                    <span><strong>Tạo lịch hẹn</strong><span>Xếp lịch theo khung giờ trống</span></span>
+                </a>
+            </div>
+            <div class="col-sm-6 col-xl-4">
+                <a class="nk-quick" th:href="@{/lich-hen(trangThai='CHO_XAC_NHAN')}">
+                    <span class="nk-quick-icon"><i class="bi bi-hourglass-split"></i></span>
+                    <span><strong>Lịch chờ xác nhận</strong><span>Gồm yêu cầu đặt lịch trực tuyến</span></span>
+                </a>
+            </div>
+            <div class="col-sm-6 col-xl-4">
+                <a class="nk-quick" th:href="@{/hoa-don/lap}">
+                    <span class="nk-quick-icon"><i class="bi bi-receipt"></i></span>
+                    <span><strong>Lập hóa đơn</strong><span>Từ các dịch vụ đã thực hiện</span></span>
+                </a>
+            </div>
+            <div class="col-sm-6 col-xl-4">
+                <a class="nk-quick" th:href="@{/kho}">
+                    <span class="nk-quick-icon"><i class="bi bi-box-seam"></i></span>
+                    <span><strong>Kho vật tư</strong><span>Tồn kho, nhập xuất, hạn sử dụng</span></span>
+                </a>
+            </div>
+            <div class="col-sm-6 col-xl-4">
+                <a class="nk-quick" th:href="@{/dich-vu}">
+                    <span class="nk-quick-icon"><i class="bi bi-tags"></i></span>
+                    <span><strong>Dịch vụ &amp; bảng giá</strong><span>Thêm, cập nhật, ngưng dịch vụ</span></span>
+                </a>
+            </div>
+        </th:block>
+
+        <!-- Bác sĩ -->
+        <th:block sec:authorize="hasRole('BAC_SI')">
+            <div class="col-sm-6 col-xl-4">
+                <a class="nk-quick" th:href="@{/kham}">
+                    <span class="nk-quick-icon"><i class="bi bi-clipboard2-pulse"></i></span>
+                    <span><strong>Bệnh nhân hôm nay</strong><span>Lịch hẹn đã xác nhận trong ngày</span></span>
+                </a>
+            </div>
+            <div class="col-sm-6 col-xl-4">
+                <a class="nk-quick" th:href="@{/ke-hoach}">
+                    <span class="nk-quick-icon"><i class="bi bi-journal-medical"></i></span>
+                    <span><strong>Hồ sơ điều trị</strong><span>Tra cứu kế hoạch và tiến độ</span></span>
+                </a>
+            </div>
+            <div class="col-sm-6 col-xl-4">
+                <a class="nk-quick" th:href="@{/lich-lam-viec}">
+                    <span class="nk-quick-icon"><i class="bi bi-calendar-week"></i></span>
+                    <span><strong>Lịch làm việc</strong><span>Các ca làm việc của bạn</span></span>
+                </a>
+            </div>
+        </th:block>
+
+        <!-- Quản trị viên -->
+        <th:block sec:authorize="hasRole('QUAN_TRI')">
+            <div class="col-sm-6 col-xl-4">
+                <a class="nk-quick" th:href="@{/tai-khoan}">
+                    <span class="nk-quick-icon"><i class="bi bi-person-gear"></i></span>
+                    <span><strong>Quản lý tài khoản</strong><span>Tạo, gán vai trò, khóa tài khoản</span></span>
+                </a>
+            </div>
+            <div class="col-sm-6 col-xl-4">
+                <a class="nk-quick" th:href="@{/tai-khoan/them}">
+                    <span class="nk-quick-icon"><i class="bi bi-person-plus"></i></span>
+                    <span><strong>Tạo tài khoản</strong><span>Cấp tài khoản cho nhân viên, bác sĩ</span></span>
+                </a>
+            </div>
+            <div class="col-sm-6 col-xl-4">
+                <a class="nk-quick" th:href="@{/lich-lam-viec}">
+                    <span class="nk-quick-icon"><i class="bi bi-calendar-week"></i></span>
+                    <span><strong>Lịch làm việc</strong><span>Thiết lập ca làm việc của bác sĩ</span></span>
+                </a>
+            </div>
+        </th:block>
+    </div>
+</main>
+</body>
+</html>

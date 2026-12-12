@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head th:replace="~{fragments/head :: head('Đăng nhập')}"></head>
+<body>
+<div class="nk-login">
+
+    <!-- Giới thiệu (chỉ hiện trên màn hình lớn) -->
+    <section class="nk-login-hero">
+        <div class="d-flex align-items-center gap-2 position-relative">
+            <span class="nk-brand-logo" style="background: rgba(255,255,255,.18)"><img th:src="@{/img/logo.svg}" alt=""></span>
+            <span class="fw-bold fs-5">Phòng khám Nha khoa</span>
+        </div>
+
+        <div class="position-relative">
+            <h2>Quản lý phòng khám tập trung, từ tiếp đón đến thanh toán.</h2>
+            <ul>
+                <li><i class="bi bi-calendar-check"></i> Lịch hẹn theo khung giờ trống của bác sĩ</li>
+                <li><i class="bi bi-clipboard2-pulse"></i> Hồ sơ khám và kế hoạch điều trị nhiều giai đoạn</li>
+                <li><i class="bi bi-receipt"></i> Hóa đơn, thanh toán nhiều đợt</li>
+                <li><i class="bi bi-box-seam"></i> Tồn kho và cảnh báo hạn sử dụng vật tư</li>
+            </ul>
+        </div>
+
+        <small class="position-relative opacity-75">Đồ án Phân tích thiết kế hướng đối tượng · Nhóm 8</small>
+    </section>
+
+    <!-- Biểu mẫu đăng nhập (UC01) -->
+    <section class="nk-login-form">
+        <div class="inner">
+            <div class="d-flex align-items-center gap-2 mb-4 d-lg-none">
+                <span class="nk-brand-logo"><img th:src="@{/img/logo.svg}" alt=""></span>
+                <span class="fw-bold fs-5">Phòng khám Nha khoa</span>
+            </div>
+
+            <h1 class="h3 fw-bold mb-1">Đăng nhập</h1>
+            <p class="text-secondary mb-4">Dùng tài khoản do quản trị viên cấp.</p>
+
+            <div th:if="${param.error}" class="alert alert-danger d-flex gap-2 align-items-center py-2" role="alert">
+                <i class="bi bi-exclamation-circle-fill"></i> Tài khoản hoặc mật khẩu sai
+            </div>
+            <div th:if="${param.locked}" class="alert alert-warning d-flex gap-2 align-items-center py-2" role="alert">
+                <i class="bi bi-lock-fill"></i> Tài khoản đã bị khóa
+            </div>
+            <div th:if="${param.logout}" class="alert alert-success d-flex gap-2 align-items-center py-2" role="alert">
+                <i class="bi bi-check-circle-fill"></i> Bạn đã đăng xuất
+            </div>
+
+            <form th:action="@{/login}" method="post" novalidate>
+                <div class="mb-3">
+                    <label for="username" class="form-label">Tên đăng nhập</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white"><i class="bi bi-person text-secondary"></i></span>
+                        <input type="text" class="form-control" id="username" name="username" required autofocus
+                               autocomplete="username">
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label for="password" class="form-label">Mật khẩu</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white"><i class="bi bi-key text-secondary"></i></span>
+                        <input type="password" class="form-control" id="password" name="password" required
+                               autocomplete="current-password">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">Đăng nhập</button>
+            </form>
+
+            <hr class="my-4">
+            <p class="text-center text-secondary small mb-0">
+                Bạn là bệnh nhân?
+                <a th:href="@{/dat-lich}" class="fw-semibold">Đặt lịch khám trực tuyến</a>
+            </p>
+        </div>
+    </section>
+</div>
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

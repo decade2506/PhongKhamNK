@@ -28,7 +28,9 @@
     </ul>
 </div>
 
-<!-- Trạng thái trống: <div th:replace="~{fragments/ui :: trong('bi-people', 'Chưa có bệnh nhân nào')}"></div> -->
+<!-- Trạng thái trống: <div th:replace="~{fragments/ui :: trong('bi-people', 'Chưa có bệnh nhân nào')}"></div>
+     Lưu ý: th:replace chạy TRƯỚC th:if trên cùng một thẻ, nên muốn hiện có điều kiện phải bọc ngoài:
+     <th:block th:if="${trang.empty}"><div th:replace="~{fragments/ui :: trong(...)}"></div></th:block> -->
 <div th:fragment="trong(icon, thongBao)" class="nk-empty">
     <i class="bi" th:classappend="${icon}"></i>
     <span th:text="${thongBao}">Không có dữ liệu</span>

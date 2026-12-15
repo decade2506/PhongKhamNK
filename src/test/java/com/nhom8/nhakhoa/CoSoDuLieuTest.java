@@ -124,4 +124,14 @@ class CoSoDuLieuTest {
                 "SELECT COUNT(*) FROM LichLamViec WHERE MaLLV NOT REGEXP '^LLV[0-9]{4,7}$'", Integer.class);
         assertThat(saiDinhDang).isZero();
     }
+
+    @Test
+    void keHoachMauLapSauLanKhamCungNgay() {
+        // V7: kế hoạch lập sau khi khám và chẩn đoán (UC16), không còn rơi vào 00:00 trước lần khám
+        Integer lapTruocKham = jdbc.queryForObject("""
+                SELECT COUNT(*) FROM KeHoachDieuTri kh
+                JOIN LanKham lk ON lk.MaBenhNhan = kh.MaBenhNhan AND DATE(lk.ThoiGianKham) = DATE(kh.NgayLap)
+                WHERE kh.NgayLap <= lk.ThoiGianKham""", Integer.class);
+        assertThat(lapTruocKham).isZero();
+    }
 }

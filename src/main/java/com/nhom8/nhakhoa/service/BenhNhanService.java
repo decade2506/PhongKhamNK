@@ -89,7 +89,7 @@ public class BenhNhanService {
         }
         for (KeHoachDieuTri kh : keHoachs) {
             String cacGiaiDoan = kh.getGiaiDoans().stream().map(GiaiDoanDieuTri::getTenGiaiDoan).collect(Collectors.joining(" → "));
-            ds.add(new SuKien(kh.getNgayLap().atStartOfDay(), "ke-hoach",
+            ds.add(new SuKien(kh.getNgayLap(), "ke-hoach",
                     "Lập kế hoạch điều trị " + kh.getMaKeHoach() + " · " + kh.getGiaiDoans().size() + " giai đoạn",
                     cacGiaiDoan, "/ke-hoach/" + kh.getMaKeHoach()));
         }

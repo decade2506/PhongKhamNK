@@ -18,6 +18,7 @@ import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -41,7 +42,7 @@ public class KeHoachDieuTri {
     private TaiKhoan bacSi;
 
     @Column(name = "NgayLap", nullable = false)
-    private LocalDate ngayLap;
+    private LocalDateTime ngayLap;
 
     @Column(name = "ChiPhiDuKien", precision = 12, scale = 2)
     private BigDecimal chiPhiDuKien;
@@ -53,7 +54,7 @@ public class KeHoachDieuTri {
     @OrderBy("thuTu")
     private List<GiaiDoanDieuTri> giaiDoans = new ArrayList<>();
 
-    public KeHoachDieuTri(String maKeHoach, BenhNhan benhNhan, TaiKhoan bacSi, LocalDate ngayLap) {
+    public KeHoachDieuTri(String maKeHoach, BenhNhan benhNhan, TaiKhoan bacSi, LocalDateTime ngayLap) {
         this.maKeHoach = maKeHoach;
         this.benhNhan = benhNhan;
         this.bacSi = bacSi;

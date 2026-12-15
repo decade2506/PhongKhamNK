@@ -21,7 +21,7 @@ class DieuTriTest {
 
     @Test
     void chiPhiDuKienVaTienDoKeHoach() {
-        KeHoachDieuTri kh = new KeHoachDieuTri("KH0001", benhNhan, bacSi, homNay);
+        KeHoachDieuTri kh = new KeHoachDieuTri("KH0001", benhNhan, bacSi, homNay.atTime(9, 30));
         GiaiDoanDieuTri gd1 = kh.themGiaiDoan("GD0001", "Điều trị tủy", homNay);
         GiaiDoanDieuTri gd2 = kh.themGiaiDoan("GD0002", "Bọc sứ", homNay.plusWeeks(2));
         gd1.themDichVu(new DichVu("DV0008", "Điều trị tủy", new BigDecimal("1500000")));
@@ -42,7 +42,7 @@ class DieuTriTest {
 
     @Test
     void khongDuaDichVuDaNgungVaoKeHoach() {
-        KeHoachDieuTri kh = new KeHoachDieuTri("KH0001", benhNhan, bacSi, homNay);
+        KeHoachDieuTri kh = new KeHoachDieuTri("KH0001", benhNhan, bacSi, homNay.atTime(9, 30));
         GiaiDoanDieuTri gd = kh.themGiaiDoan("GD0001", "Trám", homNay);
         DichVu amalgam = new DichVu("DV0013", "Trám Amalgam", new BigDecimal("200000"));
         amalgam.ngung();

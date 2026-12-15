@@ -22,6 +22,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -105,7 +106,7 @@ public class KeHoachService {
             throw new NghiepVuException("Kế hoạch phải có ít nhất một giai đoạn");
         }
 
-        KeHoachDieuTri kh = new KeHoachDieuTri(maSinh.sinhMa(LoaiMa.KE_HOACH), bn, bacSi, LocalDate.now());
+        KeHoachDieuTri kh = new KeHoachDieuTri(maSinh.sinhMa(LoaiMa.KE_HOACH), bn, bacSi, LocalDateTime.now());
         for (int i = 0; i < cacGiaiDoan.size(); i++) {
             KeHoachForm.GiaiDoan g = cacGiaiDoan.get(i);
             if (g.getTenGiaiDoan() == null || g.getTenGiaiDoan().isBlank()) {

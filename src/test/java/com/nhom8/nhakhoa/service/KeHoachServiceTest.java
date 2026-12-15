@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -67,7 +68,7 @@ class KeHoachServiceTest {
 
         assertThat(kh.getMaKeHoach()).isEqualTo("KH0003");
         assertThat(kh.getTrangThai()).isEqualTo(TrangThaiKeHoach.DANG_DIEU_TRI);
-        assertThat(kh.getNgayLap()).isEqualTo(LocalDate.now());
+        assertThat(kh.getNgayLap()).isAfter(LocalDateTime.now().minusMinutes(1));
         assertThat(kh.getChiPhiDuKien()).isEqualByComparingTo(new BigDecimal("4900000"));
         assertThat(kh.getGiaiDoans()).extracting(GiaiDoanDieuTri::getMaGiaiDoan, GiaiDoanDieuTri::getThuTu)
                 .containsExactly(tuple("GD0005", 1), tuple("GD0006", 2));
